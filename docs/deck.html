@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site-visit check, a hackathon prototype for Reonic's installers, Big Berlin Hack 3</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --ink:#1b1d20; --grey:#5f6068; --line:#e4e4e7; --fill:#f4f4f5; --blue:#1c71ef; --soft:#e6effd; --red:#c22417; --amber:#a86a00; --green:#1a7f3c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d9de; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: var(--ink); }
+  main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
+  section.slide { width: 1280px; height: 720px; background: #fff; position: relative; padding: 56px 72px 64px; overflow: hidden; display: flex; flex-direction: column; }
+  @media print { html, body { background: #fff; } main { padding: 0; gap: 0; } section.slide { break-after: page; page-break-after: always; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  .kicker { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); font-weight: 700; margin: 0 0 10px; }
+  h1, h2 { margin: 0 0 22px; font-weight: 700; line-height: 1.12; }
+  h1 { font-size: 46px; } h2 { font-size: 38px; }
+  p, li { font-size: 21px; line-height: 1.4; margin: 0; }
+  ul { margin: 0; padding-left: 24px; display: grid; gap: 9px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
+  .card.fill { background: var(--fill); border-color: var(--fill); }
+  .card h3 { margin: 0 0 8px; font-size: 20px; }
+  .card p, .card li { font-size: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .t-conf { background: #ece6fd; color: #4b2bb5; }
+  .st { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #fff; color: var(--grey); border: 1px solid var(--line); }
+  .st.ok { color: var(--green); border-color: #b9e3c6; } .st.bad { color: var(--red); border-color: #f3c2ba; }
+  .shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .shot img { display: block; width: 100%; height: 150px; object-fit: cover; }
+  .shot .v { padding: 7px 12px 9px; font-size: 15px; line-height: 1.3; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 5px; }
+  .t-retake { background: #fde8e5; color: var(--red); } .t-review { background: #fff3d6; color: var(--amber); } .t-ok { background: #e3f5e9; color: var(--green); }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--blue); }
+  .num { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; }
+  .big { white-space: nowrap; }
+  .num .lbl { font-size: 18px; color: var(--ink); line-height: 1.3; }
+  .ph { background: #fff3d6; border: 2px dashed #e0a800; color: #6b4b00; border-radius: 12px; padding: 12px 16px; font-size: 18px; }
+  .flow { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+  .flow div { flex: 1; background: var(--soft); border-radius: 10px; padding: 7px 9px; font-size: 14px; line-height: 1.25; }
+  .flow b { display: block; font-size: 15px; }
+  .src { position: absolute; left: 72px; right: 72px; bottom: 20px; font-size: 12.5px; color: var(--grey); line-height: 1.35; border-top: 1px solid var(--line); padding-top: 8px; }
+  .pg { position: absolute; right: 72px; top: 24px; font-size: 13px; color: var(--grey); }
+  .muted { color: var(--grey); }
+  table { border-collapse: collapse; width: 100%; }
+  td { font-size: 18px; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.3; }
+  td:first-child { font-weight: 600; width: 36%; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- 1. Problem -->
+<section class="slide" aria-label="Slide 1: the problem">
+  <span class="pg">1 / 5 · Site-visit check · Reonic track · Big Berlin Hack 3</span>
+  <p class="kicker">The problem</p>
+  <h1>A photo is attached. The planner finds out later that it does not show enough.</h1>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>The first visit is done by a consultant, "often a sales rep or technician" (Reonic's glossary), who is not the person who plans the system.</li>
+        <li>The photos look fine in the house: a dark or blurred shot, a closed fuse cover, a service sticker instead of the nameplate.</li>
+        <li>A required photo slot knows that a photo exists, not what it shows.</li>
+        <li>The office plans from those photos. A gap means a call to the customer, a guess, or a second visit (the brief: "every hour spent on paperwork or a second visit is an hour not spent installing").</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+      <div class="card fill"><p style="font-size:24px;line-height:1.35">An old meter cabinet that has to be replaced "is one of the most expensive surprises."</p><p class="muted" style="font-size:16px;margin-top:8px">Reonic's track brief, domain tips</p></div>
+      <div class="card fill"><p style="font-size:24px;line-height:1.35">"Installer capacity is the bottleneck of the energy transition, not demand."</p><p class="muted" style="font-size:16px;margin-top:8px">Reonic's track brief, why it matters</p></div>
+    </div>
+  </div>
+  <div class="src">Sources: Reonic's track brief (CONTEXT.md §2 glossary, §3, §8). The example flaws are ones our engine sends to retake or review today (slide 3). We have no measured rate of second visits; none is claimed.</div>
+</section>
+
+<!-- 2. Solution -->
+<section class="slide" aria-label="Slide 2: the solution">
+  <span class="pg">2 / 5</span>
+  <p class="kicker">The solution, followed through one visit</p>
+  <h2 style="font-size:32px;margin-bottom:14px">Each photo is checked in the room; the checklist fills itself with evidence</h2>
+  <div class="grid4">
+    <div class="shot"><img src="img/04-meter-cabinet-blurry.jpg" alt="Drawn test image of a blurred, dark meter cabinet"><div class="v"><span class="tag t-retake">1. Retake</span><br>The first cabinet photo is blurred and dark</div></div>
+    <div class="shot"><img src="img/01-meter-cabinet-open.jpg" alt="Drawn test image of an open meter cabinet with a wooden board and screw fuses"><div class="v"><span class="tag t-ok">2. Checked</span><br>The retake is usable and filed as evidence</div></div>
+    <div class="shot"><img src="img/03-garage-roof-fibre-cement.jpg" alt="Drawn test image of a corrugated garage roof"><div class="v"><span class="tag t-review">3. For the planner</span><br>Corrugated roof: possible asbestos</div></div>
+    <div class="shot"><img src="img/02-boiler-hot-water-tank.jpg" alt="Drawn test image of a boiler piped to a large hot-water tank"><div class="v"><span class="tag t-conf">4. Said against seen</span><br>"Just a small heater under the sink"; the photo shows a tank</div></div>
+  </div>
+  <div class="flow" aria-label="The separate steps">
+    <div><b>Photo check</b>two Gemini calls, a check and a second opinion, then rules in code <span class="st ok">measured</span></div>
+    <div><b>Slot sorting</b>across the whole visit <span class="st">built</span></div>
+    <div><b>Conversation</b>facts with their quote <span class="st ok">measured</span></div>
+    <div><b>Cross-check in code</b>said against seen <span class="st ok">measured</span></div>
+    <div><b>Each answer</b>value, status, evidence, confidence <span class="st">built</span></div>
+    <div><b>Correction</b>the rep's edit is kept and clears the conflict it settles <span class="st ok">measured</span></div>
+  </div>
+  <p style="font-size:14.5px;margin-top:7px" class="muted">On engine b698282, a laptop script making the app's calls on this visit, not timed on a phone: photos 12 of 12 right, median 3.4 s; both conflicts with quote and photo 3 of 3 in either order; the correction cleared the conflict 3 of 3 in 0.33 to 0.35 s; no false roof conflict. No recorded end-to-end run on the iPhone yet.</p>
+  <div class="src">Verdicts 1 to 3: the live engine b698282 on these drawn images, 3 runs each, by a laptop script making the app's calls. Numbers: a laptop script making the app's calls on engine b698282, 3 runs per row (README, How it works). App: `ios/SiteVisit/OnSite/OnSiteModel.swift` (`correct`, `POST /api/refine`). Images: our synthetic visit (`samples/synthetic-visit/`), not Reonic's.</div>
+</section>
+
+<!-- 3. How we tested it -->
+<section class="slide" aria-label="Slide 3: how we tested it">
+  <span class="pg">3 / 5</span>
+  <p class="kicker">How we tested it</p>
+  <h2>The photo check and the before-leaving list, checked with scripts making the app's calls</h2>
+  <div class="grid2">
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="num"><span class="big">13/21</span><span class="lbl">flawed photos caught on every one of 3 runs, on a test build (1779ab4) tuned on this frozen 60-photo set: closed cover 3 of 3, off-topic 3 of 3, dark 2 of 2; 0 false retakes on 24 good photos</span></div>
+      <div class="num"><span class="big">5/5</span><span class="lbl">test visits flag the missing fact or the said-against-seen conflict with its quote and photo before leaving, and clear once fixed, 3 runs each (engine b698282)</span></div>
+      <div class="num"><span class="big">25/25</span><span class="lbl">photo verdicts as expected on the live engine b698282, our drawn visit (5 visits x 5 photos); blurred cabinet sent back 5 of 5; median 4.13 s</span></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><h3>Read it with these limits</h3><ul>
+        <li>Scripts making the app's calls, none timed on a phone: a laptop and a cloud run on the live engine b698282, the real photos on a local server of b698282, the 60-photo set on a test server of build 1779ab4.</li>
+        <li>Labels and test visits written by our agents, some by three model families; not an independent key. Our builders have seen Reonic's sample photos. 9 real phone photos taken by a team member, verdicts written by hand before any run: 27 of 27 over 3 runs (b698282, local server); a human key, not an independent one.</li>
+        <li>Not caught: too close 0 of 3, obstructed 0 of 3; one of 3 blurred photos missed on every run (slide 5).</li></ul></div>
+      <div class="ph"><b>Pipeline against one prompt:</b> run on b698282, 11:29 to 11:51, sealed; not scored: no blind count in time.</div>
+    </div>
+  </div>
+  <div class="src">60-photo set: `bench/photo-check-1779ab4.md`. Visits: the team's verifier on engine b698282, 11:17 to 11:24 (private test records). Comparison with one prompt: sealed, not scored.</div>
+</section>
+
+<!-- 4. Value for installers -->
+<section class="slide" aria-label="Slide 4: value for installers">
+  <span class="pg">4 / 5</span>
+  <p class="kicker">Value for installers</p>
+  <h2>The rep gets a warning while a retake is still possible.</h2>
+  <div class="grid2">
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card"><h3>For the salesperson</h3><p>The warning comes seconds after the shutter, in the house (median 3.4 s upload to verdict on engine b698282 with our drawn photos, laptop script making the app's calls; not timed on a phone).</p></div>
+      <div class="card"><h3>For the planner</h3><p>Every filled answer carries its source photo or quote. Old meter cabinet and possible asbestos reach the planner marked for a person to confirm; the rep is told to open a cover only if it opens by hand, never to break a seal or unscrew a cover.</p></div>
+      <div class="card"><h3>For the company, in Reonic's words</h3><p>Installers are booked months ahead. A second visit is "not just half an hour that they're there" but the drive there and back; a missing measurement means "you have to go back and measure".</p></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card fill"><h3>What we have measured</h3><p>Only the step before the value: flawed photos sent back at capture and missing facts named before leaving (slide 3).</p></div>
+      <div class="card fill"><h3>What we have not measured</h3><p>Minutes saved, second visits avoided, surprises on installation day. No number is claimed for any of them.</p></div>
+      <div class="card" style="border-color:var(--blue)"><h3>Next step with Reonic</h3><p>A staged pilot: planners work matched, unseen visits, alternating raw photos and this checklist, timing each handoff and counting the questions they would still have to ask the customer.</p></div>
+    </div>
+  </div>
+  <div class="src">Reonic's words: calls between Reonic's team and ours, Sat 28 Nov. Reonic's measures: brief §9, business impact. Evidence per answer and the specialist-review rule: `reonic/constraints.py`, `reonic/pipeline.py`. What is measured: slide 3.</div>
+</section>
+
+<!-- 5. Where it still fails -->
+<section class="slide" aria-label="Slide 5: where it still fails">
+  <span class="pg">5 / 5</span>
+  <p class="kicker">Where it still fails</p>
+  <h2 style="font-size:32px">What our checks and the code say we get wrong</h2>
+  <table>
+    <tr><td>Flaws not caught</td><td>too close 0 of 3, obstructed 0 of 3, a cropped cabinet 0 of 1; one of 3 blurred photos missed on every run (60-photo set, test build 1779ab4)</td></tr>
+    <tr><td>Before you leave</td><td>a said-against-seen conflict was dropped when the homeowner spoke before the photo (0 of 3, local server, b698282); the heat pump plus wallbox load is never listed</td></tr>
+    <tr><td>The job-aware photo line</td><td>not claimed as a rate: on new photos it did not hold up; shown only on one meter board</td></tr>
+    <tr><td>Photo slots</td><td>30 of Reonic's 48 samples in the first-choice slot, 38 with second choices (key drafted by our agent; engine 7a88c99)</td></tr>
+    <tr><td>Other checklists</td><td>a second checklist loads and renders but fills 0 fields (engine 7a88c99); the server holds one checklist for all visits</td></tr>
+    <tr><td>Connectors and texting</td><td>Gmail and WhatsApp import tested offline only; texting the homeowner is a dry run</td></tr>
+    <tr><td>On the phone</td><td>nothing timed on a phone; no recorded end-to-end run on the iPhone</td></tr>
+  </table>
+  <div class="src">Flaws: `bench/photo-check-1779ab4.md`. Job line: the team's verifier on engine b698282. Slots and the second checklist: the team's checks, 29 Nov 10:28 to 10:40 (private test records).</div>
+</section>
+
+</main>
+</body>
+</html>

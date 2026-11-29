@@ -1,0 +1,20 @@
+{
+  "run_date_utc": "2026-11-28T23:31:57Z",
+  "partner": "Gradium",
+  "endpoint": "POST https://api.gradium.ai/api/speech/asr",
+  "route_verified": "POST /api/voice-note",
+  "input_sample": "samples/synthetic-visit/voice-note.wav",
+  "input_bytes": 1067302,
+  "checks": {
+    "consent_off_blocks_http_403": true,
+    "silence_wav_ping_ok": true,
+    "spoken_wav_live_transcription_ok": true,
+    "http_e2e_voice_note_appends_turn_and_updates_revision": true,
+    "partner_status_demonstrated_live": true
+  },
+  "reference_text": "Note for the office after the visit. The first meter cabinet photo is blurry, I took it again with the cover open. I have no photo of the main connection box yet. The garage roof has grey corrugated sheets from the seventies, please check for asbestos before anyone drills there. The customer wants a wallbox next spring.",
+  "gradium_live_transcript": "Note for the office after the visit The first meter cabinet photo is blurry, I took it again with the cover open. I have no photo of the main connection box yet. The garage roof has grey corrugated sheets from the 70s, please check for asbestos before anyone drills there. The customer wants a wall box next spring.",
+  "chunks": 58,
+  "mode": "gradium_live",
+  "zero_secrets_logged": true
+}

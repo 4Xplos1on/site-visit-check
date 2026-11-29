@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Site-visit check, a hackathon prototype for Reonic's installers</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111a2e; --card2: #17233d; --border: #253456;
+    --text: #e6edf7; --muted: #93a4c3; --accent: #38bdf8; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+  body { font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #0e1629; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; display: inline-block; }
+  .pill-blue { background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.35); }
+  .pill-green { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.35); }
+  .pill-red { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.4); }
+  .pill-amber { background: rgba(245,158,11,.15); color: var(--amber); border: 1px solid rgba(245,158,11,.4); }
+  nav { display: flex; gap: 8px; }
+  nav button { background: var(--card2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  nav button.active { background: var(--accent); color: #06101f; border-color: var(--accent); }
+  main { max-width: 1400px; margin: 0 auto; padding: 18px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h2, .card h3 { margin: 0 0 10px 0; font-size: 15px; }
+  .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .banner.blocked { background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.45); }
+  .banner.ready { background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.45); }
+  .btn { background: var(--accent); color: #051121; border: none; padding: 8px 12px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: var(--red); color: #fff; }
+  .btn.sm { padding: 5px 9px; font-size: 12px; }
+  select, input, textarea { background: #0a1224; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 13px; max-width: 100%; }
+  #visitSelect, #addPhotoSelect { max-width: 100%; width: 100%; min-width: 0; }
+  .flag-item { padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid var(--amber); background: var(--card2); overflow-wrap: anywhere; }
+  .flag-item.high { border-left-color: var(--red); }
+  .flag-item.conflict { background: rgba(239,68,68,.1); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .item-row { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .item-row:last-child { border-bottom: none; }
+  .ev-chip { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #0a1428; border: 1px solid var(--border); color: var(--accent); margin: 3px 4px 0 0; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+  .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+  .thumb { background: #091120; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform .1s; }
+  .thumb:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .thumb img { width: 100%; height: 95px; object-fit: cover; display: block; }
+  .thumb .cap { padding: 6px; font-size: 11px; color: var(--muted); }
+  .hud-box { position: relative; background: #050a14; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+  .hud-box img, .hud-box video { width: 100%; max-height: 360px; object-fit: contain; display: block; }
+  .hud-overlay { margin-top: 8px; margin-bottom: 10px; background: rgba(7,12,24,.94); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; }
+  .hud-overlay.alert { border-color: var(--red); background: rgba(45,10,16,.92); }
+  .metric-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .metric-val { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  .phone-shell { max-width: 380px; width: 100%; margin: 0 auto; background: #070d1b; border: 3px solid #2b3f66; border-radius: 28px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+  .phone-notch { width: 92px; height: 6px; background: #253456; border-radius: 999px; margin: 0 auto 10px auto; }
+  .big-gate { border-radius: 14px; padding: 12px; text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 10px; }
+  .big-gate.red { background: rgba(239,68,68,.2); border: 2px solid var(--red); color: #fecaca; }
+  .big-gate.green { background: rgba(34,197,94,.2); border: 2px solid var(--green); color: #bbf7d0; }
+  .big-gate.amber { background: rgba(245,158,11,.18); border: 2px solid var(--amber); color: #fde68a; }
+  .big-action-btn { width: 100%; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; margin-bottom: 8px; }
+  .scroll { max-height: 560px; overflow-y: auto; }
+  .small { font-size: 12px; color: var(--muted); }
+  @media (max-width: 768px) {
+    header { padding: 10px 12px; gap: 6px; }
+    header h1 { font-size: 15px; }
+    nav { width: 100%; flex-wrap: wrap; gap: 6px; }
+    nav button { padding: 6px 10px; font-size: 12px; flex: 1 1 auto; }
+    main { padding: 10px; }
+    .card { padding: 12px; }
+    .phone-shell { max-width: 100%; padding: 10px; border-radius: 18px; border-width: 2px; }
+    .phone-notch { margin-bottom: 8px; }
+    .big-gate { padding: 9px 10px; font-size: 13.5px; margin-bottom: 8px; }
+    .big-action-btn { padding: 12px; font-size: 14px; }
+    .hud-box { min-height: 170px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>
+    <span>Site-visit check</span>
+    <span class="pill pill-blue">Zero-Effort Field Mode + Planner Twin</span>
+    <span id="modeBadge" class="pill pill-amber">Checking engine...</span>
+  </h1>
+  <nav>
+    <button onclick="showTab('live', this)">1. Field Mode (Before You Leave)</button>
+    <button class="active" onclick="showTab('workbench', this)">2. Planner Risk Twin &amp; Checklist</button>
+    <button onclick="showTab('bench', this)">3. Live Gemini 4 Proof &amp; Bench</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: ZERO-EFFORT FIELD MODE (DESIGNED FOR ~50YO NON-TECH TRADESPEOPLE) -->
+  <section id="tab-live" class="tab">
+    <div class="grid-2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <h2 style="margin-bottom:2px;">Before You Leave: 1-Tap Phone Mode</h2>
+            <div class="small">Zero-onboarding update for field reps: silent private on-screen hints only (never spoken aloud in front of the homeowner).</div>
+          </div>
+          <button class="btn sm danger" onclick="resetLive()">Reset</button>
+        </div>
+
+        <div class="row" style="margin-bottom:10px; padding:8px 10px; background:var(--card2); border:1px solid var(--border); border-radius:8px; justify-content:space-between;">
+          <label class="small" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
+            <input id="consentToggle" type="checkbox" onchange="syncConsent()" />
+            <span>Audio recording consent (§ 201 StGB + EU AI Act Art. 50 AI disclosure): OFF = Photo-only mode</span>
+          </label>
+          <span id="offlineQueueBadge" class="pill pill-blue">SILENT ON-SCREEN ONLY</span>
+        </div>
+
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div id="phoneBigGate" class="big-gate amber">READY TO CAPTURE SITE VISIT</div>
+          <button id="snapPhotoBtn" class="big-action-btn" style="background:var(--accent); color:#04101f;" onclick="document.getElementById('uploadPhotoInput').click()">Snap / Upload Any Real Photo (Phone or Table)</button>
+          <button id="addDifferentPhotoBtn" class="btn sm secondary" style="width:100%; display:none; margin-bottom:8px;" onclick="pendingSupersedesPhotoId=null; updateSnapButtonState(); document.getElementById('uploadPhotoInput').click()">+ Add Different Photo (Keep Previous)</button>
+          <div class="hud-box" id="hudBox" style="margin-bottom:8px;">
+            <video id="liveVideo" autoplay playsinline style="display:none;"></video>
+            <img id="hudImg" src="" style="display:none;" />
+            <canvas id="hudCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+            <div id="hudEmpty" class="small" style="padding:18px; text-align:center;">
+              Tap Snap / Upload above or pick a sample photo below.<br/>
+              Background AI checks blur, closed covers, asbestos, and homeowner contradictions automatically.
+            </div>
+          </div>
+          <div id="hudOverlay" class="hud-overlay" style="display:none;"></div>
+          <div id="phonePromptCard" class="flag-item" style="margin-bottom:10px; font-size:13px;">
+            <strong>Next prompt:</strong> Snap the roof, meter cabinet, and heating system. Talk normally; checks run quietly in the background.
+          </div>
+          <div id="lockScreenBadge" class="small" style="margin-bottom:8px; padding:6px 8px; background:#0b152a; border:1px dashed var(--border); border-radius:6px;">
+            Lock screen preview: <strong>No items to check</strong> (evidence stays hidden until unlocked)
+          </div>
+          <label class="small" style="display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;">
+            <input id="withTranscriptToggle" type="checkbox" />
+            <span>Also cross-check each photo with transcript so far (optional)</span>
+          </label>
+          <div class="row" style="margin-bottom:8px;">
+            <button class="big-action-btn" style="flex:1; margin-bottom:0; background:#1e3a5f; color:#e6edf7; border:1px solid var(--accent);" onclick="runMidVisitCheck()">Check Now (Mid-Visit)</button>
+            <button class="big-action-btn" style="flex:1; margin-bottom:0; background:var(--amber); color:#04101f;" onclick="runDepartureCheck()">Check Before Leaving</button>
+          </div>
+          <button id="openInPlannerBtn" class="big-action-btn" style="background:var(--green); color:#04101f; display:none;" onclick="openLiveInPlanner()">Open Live Visit in Planner Checklist &rarr;</button>
+          <button id="copyPlannerLinkBtn" class="btn sm secondary" style="width:100%; margin-bottom:6px;" onclick="copySecondScreenPlannerLink()">Copy 2nd-Screen Planner Live Link</button>
+          <button id="syncOfflineBtn" class="btn sm secondary" style="width:100%; display:none; margin-bottom:6px;" onclick="flushOfflineQueue()">Sync Offline Cellar Queue</button>
+          <input id="uploadPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadRealPhoto(event)" />
+          <div class="row" style="margin-top:4px;">
+            <input id="voiceInput" style="flex:1; min-width:120px;" placeholder='Voice note (mic consent): "Homeowner says fuse box is modern..."' />
+            <button class="btn sm" onclick="speakUtterance()">Speak</button>
+            <button id="micRecBtn" class="btn sm secondary" onclick="toggleMicRecorder()">Rec Mic</button>
+            <button class="btn sm secondary" onclick="document.getElementById('uploadWavInput').click()">WAV (Gradium)</button>
+            <input id="uploadWavInput" type="file" accept="audio/wav,.wav" style="display:none;" onchange="uploadVoiceWav(event)" />
+          </div>
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
+            <label for="transcriptPasteInput" class="small" style="display:block; margin-bottom:4px; color:var(--text);"><strong>Paste Transcript / Homeowner Quote</strong> (typed note, no mic recording)</label>
+            <textarea id="transcriptPasteInput" rows="2" style="width:100%;" placeholder='e.g. "The fuse box was updated recently, should be completely fine."'></textarea>
+            <button id="pasteTranscriptBtn" class="btn sm secondary" style="width:100%; margin-top:4px;" onclick="submitPastedTranscript()">Check Pasted Quote / Transcript</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="demoSimCard" class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h2>On-Site Action Queue &amp; Demo Simulator</h2>
+          <span id="liveGatePill" class="pill pill-amber">Waiting for capture</span>
+        </div>
+        <h3>Active On-Site Hints (Before Leaving)</h3>
+        <div id="liveActions" style="margin-bottom:10px;"></div>
+        <h3 style="margin-top:8px;">Background Flags &amp; Contradictions Caught</h3>
+        <div id="liveFlags" style="margin-bottom:10px;"></div>
+        <details id="simExtrasDetails">
+          <summary class="small" style="cursor:pointer; color:var(--accent); margin-bottom:8px;">Show Demo Photo &amp; Spoken Trap Simulator (optional)</summary>
+          <div class="row" style="margin-bottom:10px;">
+            <span class="small">Synthetic test claims (for offline/demo verification):</span>
+            <button class="btn sm secondary" onclick="quickSay('About six metres to the neighbour window. Wait, measured it: 3.60 m.')">"[Synthetic] Distance 6m vs 3.60m"</button>
+            <button class="btn sm secondary" onclick="quickSay('The attic apartment still has its own second electricity meter.')">"[Synthetic] 2nd attic meter"</button>
+            <button class="btn sm secondary" onclick="quickSay('Basement doorway is 72 cm wide and ceiling is 2.02 m high.')">"[Synthetic] 72cm / 2.02m"</button>
+            <button class="btn sm secondary" onclick="quickSay('The fuse box was updated recently, should be completely fine.')">"[Synthetic] Fuse box modern"</button>
+            <button class="btn sm secondary" onclick="quickSay('We just have a small heater under the sink, no hot water tank.')">"[Synthetic] Under-sink heater"</button>
+          </div>
+          <div id="livePhotoPicker" class="thumb-grid scroll" style="max-height:210px;"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PLANNER EVIDENCE WORKBENCH -->
+  <section id="tab-workbench" class="tab active">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <label class="small">Select Visit:</label>
+          <select id="visitSelect"></select>
+          <button class="btn" onclick="runSelectedVisit()">Open / Run Visit</button>
+          <button class="btn sm secondary" onclick="reanalyzeCurrentWbVisit()">Re-Analyse Current Visit</button>
+        </div>
+        <div class="row">
+          <span class="small">Add replacement photo:</span>
+          <select id="addPhotoSelect"></select>
+          <button class="btn sm secondary" onclick="addPhotoToVisit()">+ Add Photo &amp; Re-Evaluate</button>
+          <button class="btn sm secondary" onclick="sendRetakeSms()">Retake Link (Vonage)</button>
+          <button class="btn sm" onclick="exportReonicJson()">Export h360Offer JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="handoffBanner" class="banner blocked" style="display:none;"></div>
+    <div id="evidenceJourneyCard" class="card" style="margin-bottom:14px; padding:10px 14px; display:none;"></div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div>
+          <h2 style="margin-bottom:4px;">Spatial Install-Risk Twin (5-Zone House Blueprint)</h2>
+          <div class="small">Click any zone to inspect unresolved issues, specialist checks (VDE-AR-N 4100, TRGS 519, § 14a EnWG), and cost class.</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="small">Unresolved Visit Risk Class</div>
+          <div id="riskClassBanner" style="font-size:22px; font-weight:800; color:var(--muted);">UNINSPECTED</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:12px; align-items:center;">
+        <svg id="houseSvg" viewBox="0 0 560 250" style="width:100%; max-height:240px; background:#070d1b; border:1px solid var(--border); border-radius:10px;">
+          <!-- Roof Zone -->
+          <polygon id="zone-roof" points="50,95 210,20 370,95" fill="#162033" stroke="#475569" stroke-width="2.5" style="cursor:pointer" onclick="filterZone('roof')" />
+          <text x="210" y="70" fill="#e6edf7" font-size="12" font-weight="700" text-anchor="middle" pointer-events="none">1. ROOF &amp; TILES</text>
+          <!-- Main House Body: Meter & HAK (left) + Boiler Room & Access (right) -->
+          <rect id="zone-meter_hak" x="70" y="98" width="135" height="122" rx="4" fill="#162033" stroke="#475569" stroke-width="2.5" style="cursor:pointer" onclick="filterZone('meter_hak')" />
+          <text x="137" y="155" fill="#e6edf7" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">2. METER &amp; HAK</text>
+          <rect id="zone-heating_access" x="210" y="98" width="140" height="122" rx="4" fill="#162033" stroke="#475569" stroke-width="2.5" style="cursor:pointer" onclick="filterZone('heating_access')" />
+          <text x="280" y="155" fill="#e6edf7" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">3. BOILER &amp; ACCESS</text>
+          <!-- Outdoor HP & Scaffolding (right yard) -->
+          <rect id="zone-outdoor_hp" x="372" y="110" width="165" height="110" rx="6" fill="#162033" stroke="#475569" stroke-width="2.5" style="cursor:pointer" onclick="filterZone('outdoor_hp')" />
+          <text x="454" y="160" fill="#e6edf7" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">4. OUTDOOR HP &amp; SCAFFOLD</text>
+          <!-- Grid Reg & Admin badge (top right) -->
+          <rect id="zone-grid_admin" x="372" y="20" width="165" height="75" rx="6" fill="#162033" stroke="#475569" stroke-width="2.5" style="cursor:pointer" onclick="filterZone('grid_admin')" />
+          <text x="454" y="55" fill="#e6edf7" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">5. GRID REG (§ 14a)</text>
+          <text x="454" y="72" fill="#93a4c3" font-size="10" text-anchor="middle" pointer-events="none">Click zone to filter</text>
+        </svg>
+        <div id="zoneCards" class="small"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Filled 76-Item Checklist (Click any field to override &amp; propagate)</h2>
+        <div id="checklistTree" class="scroll"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <h2>Flags, Conflicts &amp; Engineering Checks</h2>
+          <div id="wbFlags" class="scroll" style="max-height:240px;"></div>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="row" style="justify-content:space-between;">
+            <h2 style="margin:0;">Recurring Gaps &amp; Corrections (ClickHouse / Local)</h2>
+            <span id="analyticsModePill" class="pill pill-blue">loading...</span>
+          </div>
+          <div id="wbAnalytics" class="small" style="margin-top:8px;">Loading recurring flag counts...</div>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <h2>Equipment Spec Lookup (Live Tavily, Exact-Model Only)</h2>
+          <div class="small" style="margin-bottom:8px;">Tavily is used strictly for equipment dimensions &amp; production years (manufacturer domain first, exact model verified, always confirm). Rules (KfW/VDE/TRGS) stay in our version-dated static table.</div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="equipMfg" placeholder="Manufacturer (e.g. Viessmann)" style="flex:1;" />
+            <input id="equipModel" placeholder="Exact model (e.g. Vitodens 200-W)" style="flex:1;" />
+            <button class="btn sm" onclick="lookupEquipmentSpec()">Lookup Spec</button>
+          </div>
+          <div id="equipLookupOut" class="small"></div>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="row" style="justify-content:space-between;">
+            <h2 style="margin:0;">Sample Installer Firm Sheet (1-Tap Update &amp; Undo)</h2>
+            <span class="pill pill-amber">SAMPLE FIRM</span>
+          </div>
+          <div class="small" style="margin:6px 0;">House facts never change this sheet; safety rules stay locked. Confirmed product edits apply to future visits and can be undone.</div>
+          <div id="firmSheetBox" class="small">Loading firm sheet...</div>
+        </div>
+        <div class="card">
+          <h2>Sorted Photo Slots &amp; Evidence Viewer</h2>
+          <div id="wbPhotos" class="thumb-grid scroll" style="max-height:220px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE GEMINI 4 PROOF & DETERMINISTIC BENCH -->
+  <section id="tab-bench" class="tab">
+    <div class="card" style="margin-bottom:14px; border-color: rgba(34,197,94,.45);">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div>
+          <h2 style="margin-bottom:3px;">Live Gemini 4 Benchmark Proof (Vertex AI ADC · Strict 1-to-1 Bench v3)</h2>
+          <div class="small">Committed live Vertex AI Gemini 4 paired Bench v3 runs on development visits (visit_5..8); independent blind eval is tracked separately.</div>
+        </div>
+        <span class="pill pill-green">LIVE VERTEX AI GEMINI 4</span>
+      </div>
+      <div id="liveEvalTable"><div class="small">Loading saved live Gemini 4 runs...</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin-bottom:4px;">Interactive Deterministic Bench (Offline Engine · NOT Live LLM)</h2>
+          <div class="small">Verifies 1-to-1 flag matching, Evidence Faithfulness, 17 Delta-Verified Runtime Mutations, and 8 Live Refinement Ripples.</div>
+        </div>
+        <div class="row">
+          <select id="benchPredictor">
+            <option value="pipeline_catalog">Offline Deterministic Engine (Catalog Mode)</option>
+            <option value="oracle">Oracle Sanity Check (Must = 100%)</option>
+            <option value="abstain">Always-Abstain Anti-Gaming Check (0% Coverage)</option>
+            <option value="greedy_guesser">Greedy Guesser Check (High Invented Answers)</option>
+          </select>
+          <button class="btn" onclick="runBench()">Run Offline Bench Live</button>
+        </div>
+      </div>
+    </div>
+    <div id="benchMetrics" class="grid-3" style="margin-bottom:14px;"></div>
+    <div class="card">
+      <h3>Offline Split Breakdown &amp; Delta-Verified Mutation Results</h3>
+      <div id="benchTable"></div>
+    </div>
+  </section>
+  <div id="photoLightbox" style="display:none; position:fixed; inset:0; background:rgba(4,9,20,.88); z-index:999; align-items:center; justify-content:center; padding:20px;" onclick="this.style.display='none'">
+    <div style="max-width:90vw; max-height:90vh; text-align:center;" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" style="max-width:85vw; max-height:78vh; border-radius:10px; border:2px solid var(--accent);" />
+      <div id="lightboxCap" class="small" style="color:#fff; margin-top:8px;"></div>
+      <button class="btn sm secondary" style="margin-top:8px;" onclick="document.getElementById('photoLightbox').style.display='none'">Close</button>
+    </div>
+  </div>
+</main>
+
+<script src="/image_resize.js"></script>
+<script src="/client_qa.js"></script>
+<script src="/overlay.js"></script>
+<script src="/wav_recorder.js"></script>
+<script>
+let allPhotos = [];
+let schemaByItemId = {};
+let hasLiveGemini = false;
+let liveSessionPhotos = [];
+let liveSessionSegs = [];
+let latestLivePayload = null;
+let lastUploadedPhotoId = null;
+let pendingSupersedesPhotoId = null;
+let currentWbSession = null;
+let currentWbToken = '';
+let lastWbRevision = -1;
+let wbLivePollTimer = null;
+const OFFLINE_QUEUE_KEY = 'sitegate_offline_queue_v1';
+const LIVE_SESSION_STORAGE_KEY = 'sitegate_live_session_id_v1';
+
+function initLiveSessionId() {
+  const qs = new URLSearchParams(window.location.search);
+  const urlSess = (qs.get('session') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  const forceNew = qs.get('new') === '1';
+  if (urlSess) {
+    try { sessionStorage.setItem(LIVE_SESSION_STORAGE_KEY, urlSess); } catch {}
+    return urlSess;
+  }
+  let stored = '';
+  try { stored = forceNew ? '' : (sessionStorage.getItem(LIVE_SESSION_STORAGE_KEY) || ''); } catch {}
+  const sid = stored || ('visit_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+  try { sessionStorage.setItem(LIVE_SESSION_STORAGE_KEY, sid); } catch {}
+  return sid;
+}
+let currentLiveSessionId = initLiveSessionId();
+
+function updateSnapButtonState() {
+  const btn = document.getElementById('snapPhotoBtn');
+  const alt = document.getElementById('addDifferentPhotoBtn');
+  if (!btn) return;
+  if (pendingSupersedesPhotoId) {
+    btn.textContent = 'Retake Flagged Photo (Replaces Previous)';
+    if (alt) alt.style.display = 'block';
+  } else {
+    btn.textContent = 'Snap / Upload Any Real Photo (Phone or Table)';
+    if (alt) alt.style.display = 'none';
+  }
+}
+
+// Opus #5 XSS protection: escape all model/transcript/filename/URL strings before innerHTML!
+function esc(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeHttpsUrl(raw) {
+  try {
+    const u = new URL(String(raw || ''));
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function copySecondScreenPlannerLink() {
+  const tok = latestLivePayload?.visit_meta?.access_token || '';
+  const url = `${window.location.origin}/?view=planner&session=${encodeURIComponent(currentLiveSessionId)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => alert('Copied 2nd-screen planner URL:\n' + url)).catch(() => prompt('Open this URL on the 2nd planner screen:', url));
+  } else {
+    prompt('Open this URL on the 2nd planner screen:', url);
+  }
+}
+
+async function syncConsent() {
+  const consent = Boolean(document.getElementById('consentToggle')?.checked);
+  await fetch('/api/consent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentLiveSessionId, consent, ai_disclosed: true }),
+  }).catch(() => {});
+}
+
+function getOfflineQueue() {
+  try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); } catch { return []; }
+}
+function saveOfflineQueue(q) {
+  let savedOk = false;
+  try {
+    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q));
+    savedOk = true;
+  } catch {
+    savedOk = false;
+  }
+  const btn = document.getElementById('syncOfflineBtn');
+  const badge = document.getElementById('offlineQueueBadge');
+  if (btn) { btn.style.display = q.length ? 'block' : 'none'; btn.textContent = `Sync Offline Cellar Queue (${q.length} pending)`; }
+  if (badge) {
+    badge.textContent = !savedOk
+      ? 'STORAGE FULL: PHOTO NOT SAVED LOCALLY'
+      : q.length
+      ? `OFFLINE QUEUE: ${q.length} NOT CHECKED`
+      : 'SILENT ON-SCREEN ONLY';
+  }
+  return savedOk;
+}
+
+// Calibrated (<30ms) client-side JS canvas blur/brightness/glare pre-check (Matej Agent F SiteGateClientQA aspect_256: 58 / 0.12 / 250)
+function quickClientImageQA(dataUrl) {
+  if (window.SiteGateClientQA && typeof window.SiteGateClientQA.quickCheckDataUrl === 'function') {
+    return window.SiteGateClientQA.quickCheckDataUrl(dataUrl);
+  }
+  return Promise.resolve({ warnings: [] });
+}
+
+async function fetchWithTimeout(url, opts, ms = 15000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  finally { clearTimeout(tid); }
+}
+
+async function flushOfflineQueue() {
+  const q = getOfflineQueue();
+  if (!q.length) return;
+  const remaining = [];
+  let syncedCount = 0;
+  let lastRes = null;
+  const consentNow = Boolean(document.getElementById('consentToggle')?.checked);
+  for (const item of q) {
+    // Recheck consent per queued upload: strip any transcript/audio payload if consent was revoked!
+    const sendItem = { ...item };
+    if (sendItem.include_transcript_context && !consentNow) {
+      sendItem.include_transcript_context = false;
+    }
+    try {
+      const resp = await fetchWithTimeout('/api/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sendItem),
+      }, 20000);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const res = await resp.json();
+      if (res.photos) liveSessionPhotos = res.photos;
+      latestLivePayload = res;
+      lastRes = res;
+      syncedCount++;
+    } catch {
+      remaining.push(item);
+    }
+  }
+  saveOfflineQueue(remaining);
+  // Step 1 v5 L65: returning cellar photos arrive as ONE combined summary, not a burst!
+  if (lastRes && lastRes.result) {
+    applyLiveResultToHud(lastRes.result);
+    const ov = document.getElementById('hudOverlay');
+    if (ov) {
+      ov.style.display = 'block';
+      ov.className = 'hud-overlay';
+      const hc = (lastRes.result.on_site_hints || []).length;
+      ov.innerHTML = `<strong>CELLAR SYNC SUMMARY</strong> <span class="pill pill-green">${syncedCount} photo(s) synced</span><br/>` +
+        `<span class="small" style="color:#fff;">${hc ? hc + ' item(s) to check before leaving.' : 'All synced photos checked; ' + (lastRes.result.not_captured_yet_count ?? 0) + ' slots not captured yet.'}</span>`;
+    }
+  }
+}
+window.addEventListener('online', () => flushOfflineQueue());
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function init() {
+  const [sc, vis, ph, le] = await Promise.all([
+    fetch('/api/schema').then(r => r.json()),
+    fetch('/api/visits').then(r => r.json()),
+    fetch('/api/photos').then(r => r.json()),
+    fetch('/api/live-evals').then(r => r.json()).catch(() => ({ live_evals: {} })),
+  ]);
+  hasLiveGemini = Boolean(sc.has_gemini_key);
+  // Index schema items & Radio/Checkbox option lists for full schema-typed Planner editing (Astra Q2 #5)
+  schemaByItemId = {};
+  for (const blk of (sc.blocks || [])) {
+    for (const seg of (blk.segments || [])) {
+      for (const it of (seg.items || [])) {
+        schemaByItemId[it.id] = {
+          type: it.type,
+          title: it.title,
+          options: (it.parts || []).map(p => p.text).filter(Boolean),
+        };
+      }
+    }
+  }
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = hasLiveGemini ? 'LIVE VERTEX / GEMINI 4 ACTIVE' : 'OFFLINE ANSWER-KEY MODE (NOT LIVE MODEL)';
+  badge.className = 'pill ' + (hasLiveGemini ? 'pill-green' : 'pill-red');
+  renderLiveEvalTable(le.live_evals || {});
+
+  const vs = document.getElementById('visitSelect');
+  // Sol #1 + Opus #1 + M-0267 #2: per-visit live session selector (never hard-coded shared live_hud!)
+  const liveOpt = document.createElement('option');
+  liveOpt.value = '__live__:' + currentLiveSessionId;
+  liveOpt.textContent = `[LIVE PHONE] Live On-Site Visit (${currentLiveSessionId} · auto-sync)`;
+  vs.appendChild(liveOpt);
+  vis.visits.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v.id;
+    o.textContent = `[${v.kind}] ${v.title} (${v.photo_count} photos, ${v.segment_count} segs)`;
+    vs.appendChild(o);
+  });
+
+  allPhotos = ph.photos || [];
+  const ap = document.getElementById('addPhotoSelect');
+  const picker = document.getElementById('livePhotoPicker');
+
+  // Sort interesting traps/bad photos first in Live picker
+  const sorted = [...allPhotos].sort((a, b) => ((b.quality === 'retake_required' ? 2 : 0) + (b.hazards?.length || 0)) - ((a.quality === 'retake_required' ? 2 : 0) + (a.hazards?.length || 0)));
+  sorted.forEach((p, idx) => {
+    const o = document.createElement('option');
+    o.value = p.file;
+    o.textContent = `Photo #${idx + 1} (${p.file.slice(22, 34)})`;
+    ap.appendChild(o);
+
+    const card = document.createElement('div');
+    card.className = 'thumb';
+    card.onclick = () => streamPhoto(p.file);
+    card.innerHTML = `<img src="/photos/${encodeURIComponent(p.file)}" loading="lazy" /><div class="cap">Photo #${idx + 1}<br/><span class="small">${esc(p.file.slice(22, 34))}</span></div>`;
+    picker.appendChild(card);
+  });
+
+  // Mobile-first phone landing (?view=phone or narrow viewport <=768px) vs 2nd-screen planner (?view=planner&session=...)
+  const qs = new URLSearchParams(window.location.search);
+  const urlView = (qs.get('view') || '').toLowerCase();
+  const urlSess = qs.get('session');
+  currentWbToken = qs.get('token') || '';
+  const navBtns = document.querySelectorAll('nav button');
+  const isMobileViewport = Boolean(
+    (window.matchMedia && window.matchMedia('(max-width: 768px)').matches)
+    || window.innerWidth <= 768
+  );
+  if (urlView === 'phone' || (isMobileViewport && urlView !== 'planner')) {
+    if (navBtns[0]) showTab('live', navBtns[0]);
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('view', 'phone');
+      nextUrl.searchParams.set('session', currentLiveSessionId);
+      nextUrl.searchParams.delete('new');
+      window.history.replaceState({}, '', nextUrl.toString());
+    } catch {}
+    // Stranger Test #9: reload phone page mid-visit -> hydrate active server visit automatically!
+    try {
+      const tokQs = currentWbToken ? `&token=${encodeURIComponent(currentWbToken)}` : '';
+      const rEx = await fetch('/api/session?id=' + encodeURIComponent(currentLiveSessionId) + tokQs);
+      if (rEx.ok) {
+        const ex = await rEx.json();
+        if (ex && ex.result) {
+          latestLivePayload = ex;
+          if (ex.photos) liveSessionPhotos = ex.photos;
+          const lastFile = (ex.photos || [])[(ex.photos || []).length - 1];
+          if (lastFile) {
+            const img = document.getElementById('hudImg');
+            document.getElementById('hudEmpty').style.display = 'none';
+            img.dataset.photoFile = lastFile;
+            img.src = '/photos/' + encodeURIComponent(lastFile);
+            img.style.display = 'block';
+          }
+          applyLiveResultToHud(ex.result);
+        }
+      }
+    } catch {}
+  } else if (urlSess || urlView === 'planner') {
+    const targetSid = urlSess || currentLiveSessionId;
+    vs.value = '__live__:' + targetSid;
+    if (navBtns[1]) showTab('workbench', navBtns[1]);
+    loadLiveSessionInWorkbench(targetSid, true);
+  } else if (vis.visits.length) {
+    vs.value = vis.visits[0].id;
+    runSelectedVisit();
+  }
+}
+
+function renderLiveEvalTable(evals) {
+  const el = document.getElementById('liveEvalTable');
+  if (!el) return;
+  const rows = [
+    ['Bench v3 Paired Holdout (visit_5..8, 1-to-1)', '1-Prompt Baseline (Live Vertex Gemini 4, e289742b)', evals.v3_holdout_5_8_baseline?.splits?.holdout?.summary],
+    ['Bench v3 Paired Holdout (visit_5..8, 1-to-1)', 'Multi-Stage Pipeline v3 (Live Vertex Gemini 4, 6e16132d)', evals.v3_holdout_5_8_pipeline?.splits?.holdout?.summary],
+    ['Bench v3 Paired Holdout (visit_5..8, 1-to-1)', 'Multi-Stage Pipeline v3.1 (Live Vertex Gemini 4, 5a33956a)', evals.v31_holdout_5_8_pipeline?.splits?.holdout?.summary],
+  ].filter(r => r[2]);
+  if (!rows.length) {
+    el.innerHTML = '<div class="small">No saved live Gemini eval JSONs found.</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>Split</th><th>Predictor (Live Vertex AI)</th><th>Correct@All</th><th>Invented (Target 0)</th><th>Slot Acc</th><th>EvFaith</th><th>1-to-1 Flag P / R / F1</th></tr></thead><tbody>';
+  for (const [sp, name, s] of rows) {
+    const isPipe = name.includes('Pipeline');
+    const invColor = s.invented_answers === 0 ? 'var(--green)' : (isPipe ? 'var(--amber)' : 'var(--red)');
+    const slotVal = s.slot_accuracy_48_photos ?? s.slot_accuracy ?? 0;
+    const cat = s.correct_at_all ?? (s.field_accuracy * s.coverage);
+    const evf = s.evidence_faithfulness != null ? `${(s.evidence_faithfulness*100).toFixed(1)}%` : 'n/a';
+    html += `<tr style="${isPipe ? 'background:rgba(34,197,94,.07);' : ''}"><td>${sp}</td><td><strong>${name}</strong></td>` +
+      `<td><strong>${(cat*100).toFixed(1)}%</strong> <span class="small">(${(s.field_accuracy*100).toFixed(0)}% acc / ${(s.coverage*100).toFixed(0)}% cov)</span></td>` +
+      `<td style="color:${invColor}; font-weight:700;">${s.invented_answers}/${s.unknown_total} (${(s.invented_rate*100).toFixed(1)}%)</td>` +
+      `<td>${(slotVal*100).toFixed(1)}%</td><td>${evf}</td>` +
+      `<td>${(s.flag_precision*100).toFixed(1)}% / ${(s.flag_recall*100).toFixed(1)}% / <strong>${(s.flag_f1*100).toFixed(1)}%</strong></td></tr>`;
+  }
+  const v1 = evals.v1_cabinet_tuned?.splits?.v1_cabinet_blind?.summary;
+  const v1Note = v1
+    ? ` V1 15-photo meter-cabinet check (Fable 5.2 + Codex consensus): untuned first run b8b0d33b = 91.0% (ReplYes 4/4, CantTell 7/7, Retake 1/4, FalseNudge 0/6); TUNED run d6d608eb (868dbf5, not blind) = ${(v1.agreed_fields_accuracy*100).toFixed(1)}% (ReplYes ${v1.replacement_yes_caught}, Retake ${v1.retake_caught}, FalseNudge ${v1.usable_false_nudges}).`
+    : '';
+  html += `</tbody></table><div class="small" style="margin-top:8px;">All rows above are committed LIVE Vertex AI Gemini 4 runs scored under strict 1-to-1 Bench v3 (older many-to-many v2 runs removed from headlines).${v1Note}</div>`;
+  el.innerHTML = html;
+}
+
+async function startWebcam() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const v = document.getElementById('liveVideo');
+    v.srcObject = stream;
+    v.style.display = 'block';
+    document.getElementById('hudImg').style.display = 'none';
+    window.SiteGateOverlay?.clear(document.getElementById('hudCanvas'));
+    document.getElementById('hudEmpty').style.display = 'none';
+  } catch (e) {
+    alert('Camera access unavailable in this browser: ' + e.message);
+  }
+}
+
+async function resetLive() {
+  liveSessionPhotos = [];
+  liveSessionSegs = [];
+  latestLivePayload = null;
+  lastUploadedPhotoId = null;
+  pendingSupersedesPhotoId = null;
+  updateSnapButtonState();
+  await fetch('/api/reset-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentLiveSessionId }),
+  }).catch(() => {});
+  document.getElementById('hudImg').style.display = 'none';
+  window.SiteGateOverlay?.clear(document.getElementById('hudCanvas'));
+  delete document.getElementById('hudImg').dataset.photoFile;
+  document.getElementById('hudOverlay').style.display = 'none';
+  document.getElementById('hudEmpty').style.display = 'block';
+  document.getElementById('liveActions').innerHTML = '';
+  document.getElementById('liveFlags').innerHTML = '';
+  document.getElementById('liveGatePill').textContent = 'Waiting for capture';
+  const bg = document.getElementById('phoneBigGate');
+  if (bg) { bg.textContent = 'READY TO CAPTURE SITE VISIT'; bg.className = 'big-gate amber'; }
+  const pc = document.getElementById('phonePromptCard');
+  if (pc) pc.innerHTML = '<strong>Next prompt:</strong> Snap the roof, meter cabinet, and heating system. Talk normally; checks run quietly in the background.';
+}
+
+function startRetakeForFile(fileName) {
+  const actives = latestLivePayload?.visit_meta?.active_photos || [];
+  const match = actives.find(p => p.file === fileName);
+  pendingSupersedesPhotoId = match ? match.photo_id : fileName;
+  const inp = document.getElementById('uploadPhotoInput');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+async function uploadRealPhoto(ev, supersedesId = null) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const effSupersedes = supersedesId || pendingSupersedesPhotoId || null;
+  pendingSupersedesPhotoId = null;
+
+  const resized = window.SiteGateResize
+    ? await window.SiteGateResize.resizeFile(file, { maxDim: 1280, quality: 0.85 })
+    : await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve({ dataUrl: rd.result, width: 0, height: 0, bytes: file.size || 0 });
+        rd.onerror = () => reject(rd.error || new Error('File read failed'));
+        rd.readAsDataURL(file);
+      });
+  const dataUrl = resized.dataUrl;
+
+  document.getElementById('liveVideo').style.display = 'none';
+  document.getElementById('hudEmpty').style.display = 'none';
+  const img = document.getElementById('hudImg');
+  window.SiteGateOverlay?.clear(document.getElementById('hudCanvas'));
+  delete img.dataset.photoFile;
+  img.src = dataUrl;
+  img.style.display = 'block';
+  const ov = document.getElementById('hudOverlay');
+  ov.style.display = 'block';
+  ov.className = 'hud-overlay';
+
+  // Instant (<30ms) on-device JS quality pre-check before touching network
+  const clientQa = await quickClientImageQA(dataUrl);
+  ov.innerHTML = clientQa.warnings.length
+    ? `<strong>Local pre-check: ${esc(clientQa.warnings.join(', '))}</strong> · Checking with Gemini...`
+    : '<strong>Checking photo (3-5s)...</strong>';
+
+  const withTr = Boolean(document.getElementById('withTranscriptToggle')?.checked);
+  const payload = {
+    session_id: currentLiveSessionId,
+    upload_id: 'up_' + Date.now() + '_' + Math.random().toString(16).slice(2, 8),
+    data_url: dataUrl,
+    supersedes_photo_id: effSupersedes,
+    client_quality: clientQa,
+    include_transcript_context: withTr,
+    check_stage: 'mid_visit',
+  };
+  try {
+    const resp = await fetchWithTimeout('/api/upload-photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }, 20000);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const res = await resp.json();
+    if (res.photos) liveSessionPhotos = res.photos;
+    lastUploadedPhotoId = res.photo_id || null;
+    latestLivePayload = res;
+    if (res.file) img.dataset.photoFile = res.file;
+    const r = res.result || {};
+    const pt = (r.photo_triage || []).find(t => t.file === res.file) || (r.photo_triage || [])[0] || {};
+    const isOffTopic = pt.category === 'other' || res.nudge?.status === 'cannot_tell';
+    const isOffline = (res.mode !== 'gemini') || (pt.quality === 'not_checked' && !isOffTopic);
+    const sourceTag = isOffTopic
+      ? '<span class="pill pill-amber" style="margin-left:6px;">CAN\'T TELL / NOT A SITE PHOTO</span>'
+      : isOffline
+      ? '<span class="pill pill-amber" style="margin-left:6px;">NOT CHECKED (OFFLINE SERVER)</span>'
+      : pt.quality === 'retake_required'
+      ? '<span class="pill pill-red" style="margin-left:6px;">RETAKE NEEDED</span>'
+      : pt.quality === 'minor_issue'
+      ? '<span class="pill pill-amber" style="margin-left:6px;">NEEDS REVIEW</span>'
+      : '<span class="pill pill-green" style="margin-left:6px;">LIVE GEMINI 4</span>';
+    ov.className = 'hud-overlay' + (pt.quality === 'retake_required' ? ' alert' : '');
+    const receiptLine = res.receipt || pt.retake_instruction || pt.one_line_reason || '';
+    const hdrText = isOffTopic
+      ? "CAN'T TELL / NOT CHECKED"
+      : pt.quality === 'retake_required'
+      ? 'ACTION NEEDED'
+      : pt.quality === 'not_checked'
+      ? 'SAVED (NOT CHECKED)'
+      : 'RECEIPT';
+    const retakeInline = res.file
+      ? `<div style="margin-top:6px;"><button class="btn sm secondary" onclick='startRetakeForFile(${JSON.stringify(res.file)})'>Retake This Photo</button></div>`
+      : '';
+    ov.innerHTML = `<strong>${hdrText} · ${esc(pt.category || 'upload')}</strong>${sourceTag}<br/>` +
+      `<span class="small" style="color:#fff;">${esc(receiptLine)}</span>${retakeInline}`;
+    pendingSupersedesPhotoId = (pt.quality === 'retake_required' || isOffTopic) ? (res.photo_id || null) : null;
+    updateSnapButtonState();
+    applyLiveResultToHud(r);
+  } catch (err) {
+    const q = getOfflineQueue();
+    q.push(payload);
+    const savedOk = saveOfflineQueue(q);
+    ov.className = 'hud-overlay' + (savedOk ? '' : ' alert');
+    ov.innerHTML = savedOk
+      ? `<strong>OFFLINE CELLAR QUEUE (NOT CHECKED)</strong> <span class="pill pill-amber">QUEUED #${q.length}</span><br/><span class="small" style="color:#fff;">Saved locally; will sync as one summary when signal returns.</span>`
+      : `<strong>NOT SAVED (STORAGE FULL / BLOCKED)</strong> <span class="pill pill-red">RETRY ONLINE</span><br/><span class="small" style="color:#fff;">Browser storage could not save this photo. Keep the photo in your camera roll and re-upload once signal returns.</span>`;
+  }
+}
+
+let activeMicRec = null;
+async function toggleMicRecorder() {
+  const btn = document.getElementById('micRecBtn');
+  const consent = Boolean(document.getElementById('consentToggle')?.checked);
+  if (!consent) {
+    alert('Audio capture paused: confirm homeowner recording consent (§ 201 StGB) first.');
+    return;
+  }
+  if (!window.SiteGateWavRecorder) {
+    alert('Browser WAV recorder unavailable.');
+    return;
+  }
+  if (activeMicRec && activeMicRec.isRecording()) {
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    try {
+      const recRes = await activeMicRec.stop();
+      const resp = await fetch('/api/voice-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: currentLiveSessionId, consent: true, audio_base64: recRes.base64, language: 'de' }),
+      });
+      const data = await resp.json();
+      if (data.result) { latestLivePayload = data; applyLiveResultToHud(data.result); }
+      const ov = document.getElementById('hudOverlay');
+      if (ov) {
+        ov.style.display = 'block';
+        ov.className = 'hud-overlay';
+        ov.innerHTML = `<strong>VOICE NOTE (${esc(data.asr?.mode || 'gradium')})</strong><br/><span class="small" style="color:#fff;">${esc(data.asr?.text || data.asr?.note || 'Audio received.')}</span>`;
+      }
+    } catch (e) {
+      alert('Voice recording failed: ' + e.message);
+    } finally {
+      btn.textContent = 'Rec Mic';
+      btn.disabled = false;
+    }
+    return;
+  }
+  try {
+    activeMicRec = window.SiteGateWavRecorder.create({ sampleRate: 16000 });
+    await activeMicRec.start({ consent: true });
+    btn.textContent = 'Stop Mic';
+  } catch (e) {
+    alert('Microphone unavailable: ' + e.message);
+  }
+}
+
+async function runMidVisitCheck() {
+  await refreshLiveSession('mid_visit');
+}
+
+async function runDepartureCheck() {
+  await refreshLiveSession('departure');
+}
+
+async function dismissHint(hintKey, evSig) {
+  const res = await fetch('/api/dismiss-hint', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentLiveSessionId, hint_key: hintKey, evidence_sig: evSig }),
+  }).then(r => r.json());
+  if (res.result) applyLiveResultToHud(res.result);
+}
+
+function openLiveInPlanner() {
+  if (!latestLivePayload) return;
+  currentWbSession = latestLivePayload.session_id || currentLiveSessionId;
+  renderWorkbench(latestLivePayload);
+  const wbBtn = document.querySelectorAll('nav button')[1];
+  showTab('workbench', wbBtn);
+}
+
+async function streamPhoto(photoFile) {
+  if (!liveSessionPhotos.includes(photoFile)) liveSessionPhotos.push(photoFile);
+  document.getElementById('liveVideo').style.display = 'none';
+  document.getElementById('hudEmpty').style.display = 'none';
+  const img = document.getElementById('hudImg');
+  window.SiteGateOverlay?.clear(document.getElementById('hudCanvas'));
+  img.dataset.photoFile = photoFile;
+  img.src = '/photos/' + encodeURIComponent(photoFile);
+  img.style.display = 'block';
+
+  const ov = document.getElementById('hudOverlay');
+  ov.style.display = 'block';
+  ov.className = 'hud-overlay';
+  ov.innerHTML = hasLiveGemini
+    ? '<strong>Inspecting photo via live Gemini 4...</strong>'
+    : '<strong>Running offline deterministic check...</strong>';
+
+  const r = await refreshLiveSession('mid_visit', photoFile);
+  // Always render HUD strictly from backend pipeline result, NEVER from the answer-key picker!
+  const pt = (r.photo_triage || []).find(t => t.file === photoFile) || {};
+  const isOffline = (r.meta?.auth_mode === 'offline_catalog') || String(r.meta?.predictor || '').includes('catalog');
+  const sourceTag = isOffline
+    ? '<span class="pill pill-red" style="margin-left:6px;">ANSWER-KEY REPLAY (NOT LIVE MODEL)</span>'
+    : '<span class="pill pill-green" style="margin-left:6px;">LIVE GEMINI 4</span>';
+  const isAlert = pt.quality === 'retake_required' || (pt.hazards && pt.hazards.length > 0);
+  ov.className = 'hud-overlay' + (isAlert ? ' alert' : '');
+  ov.innerHTML = `<strong>${pt.quality === 'retake_required' ? 'ACTION NEEDED' : 'FRAME CAPTURED'} · ${esc(pt.category || 'unknown')}</strong>${sourceTag}<br/>` +
+    `<span class="small" style="color:#fff;">${esc(pt.retake_instruction || pt.one_line_reason || '')}</span>` +
+    (pt.hazards && pt.hazards.length ? `<div style="margin-top:4px;">${pt.hazards.map(h => `<span class="pill pill-red" style="margin-right:4px;">${esc(h)}</span>`).join('')}</div>` : '');
+}
+
+function quickSay(text) {
+  document.getElementById('voiceInput').value = text;
+  speakUtterance();
+}
+
+async function speakUtterance() {
+  const consent = document.getElementById('consentToggle');
+  if (consent && !consent.checked) {
+    alert('Audio capture paused: confirm homeowner recording consent (§ 201 StGB) first.');
+    return;
+  }
+  const inp = document.getElementById('voiceInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  // Sol #3 + Opus #2 fix: append turn on server instead of overwriting server transcript!
+  const seg = { speaker: 'Speaker 2', text: txt };
+  try {
+    let resp = await fetch('/api/refine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: currentLiveSessionId, append_segment: seg, check_stage: 'mid_visit' }),
+    });
+    if (resp.status === 404) {
+      resp = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: currentLiveSessionId,
+          mode: hasLiveGemini ? 'gemini' : 'catalog',
+          transcript: { meetingName: 'Live On-Site Walkthrough', segments: [seg] },
+          check_stage: 'mid_visit',
+        }),
+      });
+    }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const res = await resp.json();
+    latestLivePayload = res;
+    if (res.result) applyLiveResultToHud(res.result);
+  } catch (e) {
+    alert('Could not send voice note: ' + e.message);
+  }
+}
+
+async function submitPastedTranscript() {
+  const ta = document.getElementById('transcriptPasteInput');
+  const btn = document.getElementById('pasteTranscriptBtn');
+  const txt = (ta?.value || '').trim();
+  if (!txt) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking quote against photos...'; }
+  const seg = { speaker: 'Speaker 2', text: txt };
+  try {
+    let resp = await fetch('/api/refine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: currentLiveSessionId, append_segment: seg, check_stage: 'mid_visit' }),
+    });
+    if (resp.status === 404) {
+      resp = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: currentLiveSessionId,
+          mode: hasLiveGemini ? 'gemini' : 'catalog',
+          transcript: { meetingName: 'Live On-Site Walkthrough', segments: [seg] },
+          check_stage: 'mid_visit',
+        }),
+      });
+    }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const res = await resp.json();
+    ta.value = '';
+    latestLivePayload = res;
+    if (res.result) applyLiveResultToHud(res.result);
+  } catch (e) {
+    alert('Could not check pasted transcript: ' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Check Pasted Quote / Transcript'; }
+  }
+}
+
+function renderPhoneEvidenceChips(evList) {
+  if (!Array.isArray(evList) || !evList.length) return '';
+  const chips = [];
+  for (const ev of evList) {
+    if (!ev || typeof ev !== 'object') continue;
+    if (ev.type === 'transcript' && ev.quote) {
+      chips.push(`<span class="ev-chip" style="cursor:default; color:#fde68a;">Quote: &ldquo;${esc(ev.quote)}&rdquo;</span>`);
+    } else if (ev.type === 'photo' && ev.file) {
+      chips.push(`<span class="ev-chip" onclick='openPhotoLightbox(${JSON.stringify(ev.file)})'>Photo: ${esc(ev.file)}</span>`);
+    }
+  }
+  return chips.length ? `<div style="margin-top:4px;">${chips.join('')}</div>` : '';
+}
+
+async function refreshLiveSession(checkStage = 'mid_visit', addPhotoFile = null) {
+  // Sol #3 + Opus #2 fix: NEVER send stale client arrays that could wipe server-saved uploads or Gradium notes!
+  const body = {
+    session_id: currentLiveSessionId,
+    mode: hasLiveGemini ? 'gemini' : 'catalog',
+    check_stage: checkStage,
+  };
+  if (addPhotoFile) body.photos = [addPhotoFile];
+  try {
+    const resp = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const res = await resp.json();
+    latestLivePayload = res;
+    if (res.photos) liveSessionPhotos = res.photos;
+    if (res.result) applyLiveResultToHud(res.result);
+    return res.result || {};
+  } catch (e) {
+    const ov = document.getElementById('hudOverlay');
+    if (ov) { ov.style.display = 'block'; ov.className = 'hud-overlay alert'; ov.innerHTML = `<strong>Check failed (${esc(e.message)})</strong>`; }
+    return {};
+  }
+}
+
+function applyLiveResultToHud(r) {
+  const btn = document.getElementById('openInPlannerBtn');
+  if (btn) btn.style.display = 'block';
+  const hints = r.on_site_hints || [];
+  const heldOpen = r.held_open_count ?? 0;
+  const notCap = r.not_captured_yet_count ?? 0;
+  const gp = document.getElementById('liveGatePill');
+  gp.textContent = hints.length
+    ? `${hints.length} ITEM(S) TO CHECK · ${heldOpen} OPEN · ${notCap} NOT CAPTURED`
+    : `${heldOpen} OPEN · ${notCap} NOT CAPTURED YET`;
+  gp.className = 'pill ' + (hints.length ? 'pill-red' : 'pill-amber');
+
+  const lsb = document.getElementById('lockScreenBadge');
+  if (lsb) {
+    lsb.innerHTML = `Lock screen preview: <strong>${esc(r.lock_screen_preview || 'No items to check')}</strong> (evidence hidden until unlocked)`;
+  }
+
+  const bg = document.getElementById('phoneBigGate');
+  if (bg) {
+    bg.textContent = hints.length
+      ? `${hints.length} PRIVATE CHECK${hints.length > 1 ? 'S' : ''} (${heldOpen} OPEN · ${notCap} NOT CAPTURED)`
+      : `SILENT (${heldOpen} OPEN · ${notCap} NOT CAPTURED YET)`;
+    bg.className = 'big-gate ' + (hints.length ? 'red' : 'amber');
+  }
+  const pc = document.getElementById('phonePromptCard');
+  if (pc) {
+    const topHint = hints[0];
+    pc.className = 'flag-item ' + (topHint ? 'high' : '');
+    pc.innerHTML = topHint
+      ? `<strong>Top check (${esc(topHint.tier || 'now')}):</strong> ${esc(topHint.silent_text)}<div class="small" style="margin-top:3px;">Why: ${esc(topHint.why_it_matters || '')}</div>`
+      : `<strong>Silent mode:</strong> No immediate on-site check flagged (${heldOpen} held open, ${notCap} slots not captured yet).`;
+  }
+
+  document.getElementById('liveActions').innerHTML = hints.map(h => {
+    const photoRef = (h.evidence_refs || []).find(ev => ev.type === 'photo' && ev.file);
+    const retakeBtn = (h.type === 'retake_photo' && photoRef)
+      ? `<button class="btn sm" onclick='startRetakeForFile(${JSON.stringify(photoRef.file)})'>Retake Photo</button>`
+      : '';
+    return `<div class="flag-item high"><div class="row" style="justify-content:space-between;"><span><strong>[${esc((h.tier || 'now').toUpperCase())} · ${esc(h.type)}]</strong> ${esc(h.silent_text)}</span>` +
+      `<span class="row">${retakeBtn}<button class="btn sm secondary" onclick='dismissHint(${JSON.stringify(h.hint_key || h.silent_text)}, ${JSON.stringify(h.evidence_sig || "")})'>Dismiss</button></span></div>` +
+      `<div class="small">${esc(h.why_it_matters || '')}</div>${renderPhoneEvidenceChips(h.evidence_refs)}</div>`;
+  }).join('') || `<div class="small">Silent: no immediate on-site check flagged (${notCap} slots not captured yet).</div>`;
+
+  document.getElementById('liveFlags').innerHTML = (r.flags || []).map(f =>
+    `<div class="flag-item ${esc(f.severity)} ${esc(f.type)}"><strong>[${esc((f.type || '').toUpperCase())} · ${esc(f.code)}]</strong> <span class="pill pill-blue">${esc((f.disposition || 'unresolved').replace('_', ' '))}</span> ${esc(f.text)}` +
+    (f.rule_citation ? `<div class="small">Reference: ${esc(f.rule_citation)}</div>` : '') +
+    renderPhoneEvidenceChips(f.evidence) + `</div>`
+  ).join('') || '<div class="small">No flags yet.</div>';
+
+  const hudImg = document.getElementById('hudImg');
+  const hudCanvas = document.getElementById('hudCanvas');
+  if (window.SiteGateOverlay && hudCanvas && hudImg && hudImg.style.display !== 'none') {
+    const triages = r.photo_triage || [];
+    const srcAttr = hudImg.getAttribute('src') || '';
+    const activeFile = hudImg.dataset.photoFile
+      || (srcAttr.startsWith('/photos/') ? decodeURIComponent(srcAttr.slice('/photos/'.length)) : null)
+      || latestLivePayload?.file
+      || null;
+    const activePt = (activeFile && triages.find(t => t.file === activeFile))
+      || (triages.length === 1 ? triages[0] : null);
+    window.SiteGateOverlay.draw(hudCanvas, hudImg, activePt?.bounding_boxes || []);
+  }
+}
+
+function stopLivePlannerPoll() {
+  if (wbLivePollTimer) { clearInterval(wbLivePollTimer); wbLivePollTimer = null; }
+}
+
+async function loadLiveSessionInWorkbench(sessionId = currentLiveSessionId, startPoll = true) {
+  stopLivePlannerPoll();
+  const tokQs = currentWbToken ? `&token=${encodeURIComponent(currentWbToken)}` : '';
+  const fetchOnce = async () => {
+    try {
+      const resp = await fetch(`/api/session?id=${encodeURIComponent(sessionId)}${tokQs}`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data.result) return;
+      if (currentWbSession === data.session_id && data.revision === lastWbRevision) return;
+      currentWbSession = data.session_id;
+      lastWbRevision = data.revision ?? -1;
+      renderWorkbench(data);
+    } catch {}
+  };
+  await fetchOnce();
+  if (startPoll) wbLivePollTimer = setInterval(fetchOnce, 3500);
+}
+
+async function runSelectedVisit() {
+  const vid = document.getElementById('visitSelect').value;
+  if (!vid) return;
+  if (vid.startsWith('__live__:')) {
+    const sid = vid.slice('__live__:'.length);
+    await loadLiveSessionInWorkbench(sid, true);
+    return;
+  }
+  stopLivePlannerPoll();
+  const data = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visit_id: vid, session_id: 'wb_' + vid, mode: hasLiveGemini ? 'gemini' : 'catalog' }),
+  }).then(r => r.json());
+  currentWbSession = data.session_id;
+  lastWbRevision = data.revision ?? -1;
+  renderWorkbench(data);
+}
+
+async function addPhotoToVisit() {
+  if (!currentWbSession) return;
+  const fn = document.getElementById('addPhotoSelect').value;
+  const data = await fetch('/api/refine', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentWbSession, added_photos: [fn] }),
+  }).then(r => r.json());
+  renderWorkbench(data);
+}
+
+async function exportReonicJson() {
+  if (!currentWbSession) return;
+  const data = await fetch('/api/export-reonic', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentWbSession }),
+  }).then(r => r.json());
+  const blob = new Blob([JSON.stringify(data.export || data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentWbSession}_h360Offer.json`;
+  a.click();
+}
+
+async function sendRetakeSms() {
+  if (!currentWbSession) return;
+  const data = await fetch('/api/send-retake-sms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: currentWbSession }),
+  }).then(r => r.json());
+  const sms = data.sms || {};
+  alert(`Vonage (${sms.mode}): ${sms.text || ''} [Link: ${sms.upload_link || ''}]`);
+}
+
+async function citeRuleLive(code, query, btn) {
+  btn.textContent = 'Loading dated rule...';
+  const data = await fetch('/api/rule-citation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, query }),
+  }).then(r => r.json());
+  const c = data.citation || {};
+  const div = btn.parentElement.querySelector('.tavily-cite');
+  if (div) {
+    const safeHref = safeHttpsUrl(c.source);
+    const link = safeHref ? `<a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${esc(c.title || safeHref)}</a>` : '';
+    div.innerHTML = `<span class="pill pill-blue">${esc(c.mode || 'checked_static_rule_table')}</span> ${link}<div class="small">${esc((c.summary || '').slice(0, 220))}</div>`;
+  }
+  btn.textContent = 'Checked Rule Shown';
+}
+
+async function lookupEquipmentSpec() {
+  const mfg = (document.getElementById('equipMfg')?.value || '').trim();
+  const mdl = (document.getElementById('equipModel')?.value || '').trim();
+  const out = document.getElementById('equipLookupOut');
+  if (!mdl) { if (out) out.textContent = 'Enter an exact model string from the nameplate first.'; return; }
+  if (out) out.textContent = 'Searching manufacturer domain via Tavily (exact-model check)...';
+  const res = await fetch('/api/equipment-lookup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ manufacturer: mfg, exact_model: mdl }),
+  }).then(r => r.json());
+  const lk = res.lookup || {};
+  if (!out) return;
+  if (lk.status === 'not_verified_for_exact_model') {
+    const dlHtml = (lk.datasheet_links || []).map(d => {
+      const u = safeHttpsUrl(d.url);
+      return u ? `<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${esc(d.title || u)}</a></div>` : '';
+    }).join('');
+    out.innerHTML = `<span class="pill pill-amber">NOT VERIFIED</span> ${esc(lk.caveat || '')}${dlHtml}`;
+  } else {
+    const ps = lk.primary_source || {};
+    const safeUrl = safeHttpsUrl(ps.url);
+    const link = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${esc(ps.title || safeUrl)}</a>` : '';
+    const dis = (lk.disagreements || []).length ? `<div style="color:var(--red);">Source disagreement detected: confirm manually.</div>` : '';
+    out.innerHTML = `<span class="pill pill-green">${esc(lk.mode)} · ${esc(ps.source_tier)} (${esc(ps.published_date || 'undated')})</span> ` +
+      `<span class="pill pill-amber">CONFIRM ON SITE</span><br/>${link}` +
+      `<div>Dims: ${esc((ps.dimensions || []).join(', ') || 'none')} | Years: ${esc((ps.years || []).join(', ') || 'none')}</div>${dis}` +
+      `<div class="small">${esc(lk.caveat || '')}</div>`;
+  }
+}
+
+async function loadFirmSheet() {
+  const box = document.getElementById('firmSheetBox');
+  if (!box) return;
+  const data = await fetch('/api/firm-sheet').then(r => r.json()).catch(() => null);
+  if (!data || !data.firm_sheet) return;
+  const specs = data.firm_sheet.specs || {};
+  let html = Object.entries(specs).map(([k, s]) =>
+    `<div class="row" style="justify-content:space-between; margin-bottom:5px;"><span><strong>${esc(s.label)}:</strong> ${esc(s.value)} ${esc(s.unit || '')}</span>` +
+    `<button class="btn sm secondary" onclick='promptFirmUpdate(${JSON.stringify(k)}, ${JSON.stringify(s.value)})'>1-Tap Update</button></div>`
+  ).join('');
+  const hist = (data.change_history || []).filter(c => !c.undone);
+  if (hist.length) {
+    const last = hist[hist.length - 1];
+    html += `<div style="margin-top:6px;">Last change: ${esc(last.spec_key)} (${esc(last.old_value)} -> ${esc(last.new_value)}) ` +
+      `<button class="btn sm danger" onclick='undoFirmUpdate(${JSON.stringify(last.change_id)})'>Undo</button></div>`;
+  }
+  box.innerHTML = html;
+}
+
+async function promptFirmUpdate(specKey, curVal) {
+  const nv = prompt(`Apply to future visits for this product? Enter new numeric value for ${specKey} (current: ${curVal}):`, String(curVal));
+  if (nv === null) return;
+  const num = Number(nv);
+  if (Number.isNaN(num)) return;
+  const res = await fetch('/api/firm-sheet/apply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ spec_key: specKey, new_value: num, visit_id: currentWbSession || currentLiveSessionId, reason: 'Confirmed by planner', confirmed: true }),
+  }).then(r => r.json());
+  if (res.error) alert(res.error);
+  loadFirmSheet();
+}
+
+async function undoFirmUpdate(changeId) {
+  await fetch('/api/firm-sheet/undo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ change_id: changeId }),
+  });
+  loadFirmSheet();
+}
+
+async function uploadVoiceWav(ev) {
+  const consent = Boolean(document.getElementById('consentToggle')?.checked);
+  if (!consent) {
+    alert('Audio consent (§ 201 StGB + EU AI Act Art. 50) is OFF. Photo-only mode remains active; enable consent to transcribe voice notes.');
+    ev.target.value = '';
+    return;
+  }
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    const res = await fetch('/api/voice-note', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: currentLiveSessionId, consent: true, audio_base64: rd.result }),
+    }).then(r => r.json());
+    const asr = res.asr || {};
+    if (asr.text) {
+      if (res.result) { latestLivePayload = { session_id: currentLiveSessionId, photos: liveSessionPhotos, transcript: { segments: liveSessionSegs }, result: res.result }; applyLiveResultToHud(res.result); }
+    } else {
+      alert(`Gradium ASR (${asr.mode || 'blocked'}): ${asr.error || res.error || 'No speech returned.'}`);
+    }
+  };
+  rd.readAsDataURL(file);
+}
+
+async function reanalyzeCurrentWbVisit() {
+  if (!currentWbSession) return;
+  const resp = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      session_id: currentWbSession,
+      mode: hasLiveGemini ? 'gemini' : 'catalog',
+      check_stage: 'departure',
+    }),
+  });
+  if (!resp.ok) { alert('Re-analyse failed (HTTP ' + resp.status + ')'); return; }
+  const data = await resp.json();
+  lastWbRevision = data.revision ?? -1;
+  renderWorkbench(data);
+}
+
+function openPhotoLightbox(fileName) {
+  const lb = document.getElementById('photoLightbox');
+  const im = document.getElementById('lightboxImg');
+  const cap = document.getElementById('lightboxCap');
+  if (!lb || !im) return;
+  im.src = '/photos/' + encodeURIComponent(fileName);
+  if (cap) cap.textContent = 'Evidence photo: ' + fileName;
+  lb.style.display = 'flex';
+}
+
+function shortPhotoLabel(fn) {
+  const s = String(fn || '');
+  if (s.startsWith('upload_')) return s;
+  return s.slice(22, 34) || s;
+}
+
+async function saveTypedOverride(itemId, inputId, itemType) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  let val = el.value;
+  if (itemType === 'Checkbox') {
+    val = String(val).split(',').map(x => x.trim()).filter(Boolean);
+  }
+  await resolveField(itemId, val);
+}
+
+async function resolveField(itemId, newVal) {
+  if (!currentWbSession) return;
+  const data = await fetch('/api/refine', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      session_id: currentWbSession,
+      overrides: { [itemId]: { status: 'filled', value: newVal, note: 'Edited/confirmed by planner in workbench.' } },
+    }),
+  }).then(r => r.json());
+  lastWbRevision = data.revision ?? -1;
+  renderWorkbench(data);
+}
+
+let currentWbData = null;
+let activeZoneFilter = null;
+
+function filterZone(z) {
+  activeZoneFilter = (activeZoneFilter === z) ? null : z;
+  if (currentWbData) renderWorkbench(currentWbData);
+}
+
+function renderWorkbench(data) {
+  currentWbData = data;
+  const r = data.result;
+  const banner = document.getElementById('handoffBanner');
+  banner.style.display = 'flex';
+  const blocked = r.handoff_status === 'blocked_resolve_first';
+  banner.className = 'banner ' + (blocked ? 'blocked' : 'ready');
+  banner.innerHTML = `<div><strong>PLANNER HANDOFF: ${blocked ? 'BLOCKED: RESOLVE CRITICAL FLAGS FIRST' : 'READY FOR PLANNER'}</strong>` +
+    `<div class="small">${r.flags.length} total flags (${r.blocking_flag_count} blocking) · ${data.photos.length} photos triaged</div></div>` +
+    `<span class="pill ${blocked ? 'pill-red' : 'pill-green'}">${r.meta?.predictor || 'pipeline_v0'}</span>`;
+
+  // Update Spatial Risk Twin SVG & Cost Class Banner (never false green; uninspected = neutral slate)
+  const rs = r.risk_score || { cost_class: 'none', breakdown: [] };
+  const rcEl = document.getElementById('riskClassBanner');
+  if (rcEl) {
+    const cc = (rs.cost_class || 'none').toUpperCase();
+    const unv = r.unverified_item_count ?? 0;
+    rcEl.textContent = cc === 'NONE' ? `${unv} UNVERIFIED` : `${cc} IMPACT (${r.blocking_flag_count} blocking)`;
+    rcEl.style.color = cc === 'HIGH' ? 'var(--red)' : cc === 'MEDIUM' ? 'var(--amber)' : 'var(--muted)';
+  }
+  const colorMap = {
+    red: { fill: '#45141c', stroke: '#ef4444' },
+    amber: { fill: '#3d2c10', stroke: '#f59e0b' },
+    inspected: { fill: '#143322', stroke: '#22c55e' },
+    uninspected: { fill: '#162033', stroke: '#475569' },
+  };
+  const zones = r.spatial_zones || {};
+  let zHtml = '';
+  for (const [zk, zv] of Object.entries(zones)) {
+    const el = document.getElementById('zone-' + zk);
+    const c = colorMap[zv.status] || colorMap.uninspected;
+    if (el) {
+      el.setAttribute('fill', c.fill);
+      el.setAttribute('stroke', activeZoneFilter === zk ? '#38bdf8' : c.stroke);
+      el.setAttribute('stroke-width', activeZoneFilter === zk ? '4' : '2.5');
+    }
+    const pillCls = zv.status === 'red' ? 'pill-red' : zv.status === 'amber' ? 'pill-amber' : zv.status === 'inspected' ? 'pill-green' : 'pill-blue';
+    const ccTxt = zv.cost_class && zv.cost_class !== 'none' ? ` · ${zv.cost_class} impact` : '';
+    zHtml += `<div class="flag-item ${zv.status === 'red' ? 'high' : ''}" style="cursor:pointer; margin-bottom:6px; padding:7px 10px;" onclick="filterZone('${zk}')">` +
+      `<strong>${zv.label}</strong> <span class="pill ${pillCls}">${zv.status}</span>` +
+      `<div class="small">${zv.flags.length} flags · ${zv.photos.length} photos${ccTxt}</div></div>`;
+  }
+  fetch('/api/analytics').then(res => res.json()).then(a => {
+    const an = a.analytics || {};
+    const pill = document.getElementById('analyticsModePill');
+    const box = document.getElementById('wbAnalytics');
+    if (pill) pill.textContent = an.mode || 'local';
+    if (box) {
+      const top = an.top_flags || [];
+      box.innerHTML = top.length
+        ? top.map(t => `<span class="ev-chip">${t.code}: ${t.cnt}x</span>`).join('')
+        : 'Analyze visits to track recurring site-visit gaps.';
+    }
+  }).catch(() => {});
+  const zc = document.getElementById('zoneCards');
+  if (zc) zc.innerHTML = zHtml + (activeZoneFilter ? `<button class="btn sm secondary" onclick="filterZone(null)">Clear Zone Filter (${activeZoneFilter})</button>` : '');
+
+  // Astra Q5: 4-Step Evidence Journey Card (Capture -> Checked/Retake -> Cited -> Planner Confirmed)
+  const jCard = document.getElementById('evidenceJourneyCard');
+  if (jCard) {
+    const vm = data.visit_meta || {};
+    const nAct = (data.photos || []).length;
+    const nSup = vm.superseded_photo_count || 0;
+    const nOv = vm.override_count || 0;
+    const nFilled = Object.values(r.items || {}).filter(it => it.status === 'filled').length;
+    jCard.style.display = 'block';
+    jCard.innerHTML = `<div class="row" style="justify-content:space-between;">` +
+      `<span><strong>Evidence Trail (rev ${esc(data.revision ?? 0)}):</strong> ` +
+      `<span class="pill pill-blue">1. ${nAct} active photo(s)</span> &rarr; ` +
+      `<span class="pill ${nSup ? 'pill-green' : 'pill-amber'}">2. ${nSup} retake(s) superseded</span> &rarr; ` +
+      `<span class="pill pill-green">3. ${nFilled} checklist item(s) cited</span> &rarr; ` +
+      `<span class="pill ${nOv ? 'pill-green' : 'pill-blue'}">4. ${nOv} planner override(s) locked</span></span></div>`;
+  }
+
+  const tree = document.getElementById('checklistTree');
+  const items = Object.values(r.items || {});
+  const order = { conflict: 0, needs_human: 1, filled: 2, unknown: 3, signature_human_only: 4 };
+  items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+  tree.innerHTML = items.map(it => {
+    const cls = it.status === 'conflict' ? 'pill-red' : it.status === 'filled' ? 'pill-green' : it.status === 'needs_human' ? 'pill-amber' : 'pill-blue';
+    const valStr = Array.isArray(it.value) ? it.value.join(', ') : (it.value ?? 'unknown (abstained)');
+    const evHtml = (it.evidence || []).map(e => e.type === 'photo'
+      ? `<span class="ev-chip" onclick='openPhotoLightbox(${JSON.stringify(e.file)})'>📷 ${esc(shortPhotoLabel(e.file))}</span>`
+      : e.type === 'transcript'
+      ? `<span class="ev-chip">🎙️ ${esc(e.timeSeconds ?? 'untimed')}s: "${esc((e.quote || '').slice(0, 60))}"</span>`
+      : `<span class="ev-chip">✓ ${esc(e.note || 'User')}</span>`
+    ).join('');
+    // Astra Q2 #5: schema-typed inline editor for EVERY non-signature item so planner can enter a DIFFERENT value!
+    let editHtml = '';
+    if (it.type !== 'Signature') {
+      const spec = schemaByItemId[it.item_id] || { options: [] };
+      const inpId = 'ed_' + String(it.item_id).replace(/[^a-zA-Z0-9_-]/g, '');
+      if (it.type === 'Radio' && spec.options && spec.options.length) {
+        const opts = spec.options.map(op => `<option value="${esc(op)}" ${String(it.value) === op ? 'selected' : ''}>${esc(op)}</option>`).join('');
+        editHtml = `<div class="row" style="margin-top:6px;"><select id="${inpId}" style="max-width:210px;">${opts}</select>` +
+          `<button class="btn sm secondary" onclick='saveTypedOverride(${JSON.stringify(it.item_id)}, ${JSON.stringify(inpId)}, "Radio")'>Save Override</button></div>`;
+      } else {
+        const curTxt = Array.isArray(it.value) ? it.value.join(', ') : (it.value ?? '');
+        editHtml = `<div class="row" style="margin-top:6px;"><input id="${inpId}" value="${esc(curTxt)}" placeholder="Enter planner value..." style="max-width:210px;" />` +
+          `<button class="btn sm secondary" onclick='saveTypedOverride(${JSON.stringify(it.item_id)}, ${JSON.stringify(inpId)}, ${JSON.stringify(it.type)})'>Save Override</button></div>`;
+      }
+    }
+    return `<div class="item-row"><div style="flex:1;"><strong>${esc(it.title)}</strong> <span class="pill ${cls}">${esc(it.status)}</span>` +
+      `<div style="margin-top:3px;">Value: <strong>${esc(valStr)}</strong></div>` +
+      `<div class="small">${esc(it.note || '')}</div><div>${evHtml}</div>${editHtml}</div></div>`;
+  }).join('');
+
+  const allowedCodes = activeZoneFilter && zones[activeZoneFilter] ? new Set(zones[activeZoneFilter].flags || []) : null;
+  const allowedPhotos = activeZoneFilter && zones[activeZoneFilter] ? new Set(zones[activeZoneFilter].photos || []) : null;
+
+  const shownFlags = allowedCodes ? (r.flags || []).filter(f => allowedCodes.has(f.code)) : (r.flags || []);
+  document.getElementById('wbFlags').innerHTML = shownFlags.map(f =>
+    `<div class="flag-item ${esc(f.severity)} ${esc(f.type)}"><strong>[${esc((f.type || '').toUpperCase())} · ${esc(f.code)}]</strong> <span class="pill pill-blue">${esc((f.disposition || 'unresolved').replace('_', ' '))}</span> ${esc(f.text)}` +
+    (f.retake_action ? `<div class="small" style="color:var(--accent);">Action: ${esc(f.retake_action)}</div>` : '') +
+    (f.rule_citation ? `<div style="margin-top:4px;"><button class="btn sm secondary" onclick='citeRuleLive(${JSON.stringify(f.code)}, ${JSON.stringify(f.rule_citation)}, this)'>View Dated Rule</button><div class="tavily-cite" style="margin-top:4px;"></div></div>` : '') + `</div>`
+  ).join('') || '<div class="small">No flags in this zone.</div>';
+  loadFirmSheet();
+
+  const shownPhotos = allowedPhotos ? (r.photo_triage || []).filter(pt => allowedPhotos.has(pt.file)) : (r.photo_triage || []);
+  document.getElementById('wbPhotos').innerHTML = shownPhotos.map(pt => {
+    const qLabel = pt.quality === 'retake_required'
+      ? '<span style="color:var(--red); font-weight:700;">RETAKE</span>'
+      : (pt.quality === 'not_checked' || pt.category === 'other')
+      ? '<span style="color:var(--amber); font-weight:700;">NOT CHECKED / CAN\'T TELL</span>'
+      : pt.quality === 'minor_issue'
+      ? '<span style="color:var(--amber); font-weight:700;">NEEDS REVIEW</span>'
+      : '<span style="color:var(--green); font-weight:700;">CHECKED</span>';
+    return `<div class="thumb" onclick='openPhotoLightbox(${JSON.stringify(pt.file)})'><img src="/photos/${encodeURIComponent(pt.file)}" /><div class="cap">` +
+      `<strong>${esc(pt.category)}</strong><br/>Slot: ${esc((pt.primary_slot_part_id || 'none').slice(0, 8))}<br/>${qLabel}</div></div>`;
+  }).join('') || '<div class="small">No photos in this zone.</div>';
+}
+
+async function runBench() {
+  const pred = document.getElementById('benchPredictor').value;
+  document.getElementById('benchTable').innerHTML = '<div class="small">Running deterministic benchmark...</div>';
+  const rep = await fetch('/api/bench', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ predictor: pred }),
+  }).then(r => r.json());
+  if (rep.error) {
+    document.getElementById('benchTable').innerHTML = `<div class="flag-item high">${rep.error}: ${JSON.stringify(rep.details || '')}</div>`;
+    return;
+  }
+  const h = rep.splits.holdout?.summary || {};
+  const m = rep.splits.mutations?.summary || {};
+  document.getElementById('benchMetrics').innerHTML = `
+    <div class="metric-card"><div class="metric-val">${((h.field_accuracy || 0)*100).toFixed(1)}%</div><div class="metric-lbl">Frozen Holdout Field Accuracy</div></div>
+    <div class="metric-card"><div class="metric-val" style="color:${h.invented_answers === 0 ? 'var(--green)' : 'var(--red)'}">${h.invented_answers ?? '-'}</div><div class="metric-lbl">Invented Answers (Target: 0)</div></div>
+    <div class="metric-card"><div class="metric-val">${((m.mutation_detection_recall || 0)*100).toFixed(1)}%</div><div class="metric-lbl">Adversarial Mutation Recall (${m.mutations_detected || 0}/${m.mutations_tested || 0})</div></div>
+  `;
+  let html = `<table><thead><tr><th>Split</th><th>Field Acc</th><th>Coverage</th><th>Invented</th><th>Slot Acc</th><th>Flag F1</th><th>Mutation Recall</th></tr></thead><tbody>`;
+  for (const [sp, d] of Object.entries(rep.splits)) {
+    const s = d.summary;
+    html += sp === 'mutations'
+      ? `<tr><td>${sp}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><strong>${s.mutations_detected}/${s.mutations_tested} (${(s.mutation_detection_recall*100).toFixed(1)}%)</strong></td></tr>`
+      : `<tr><td>${sp}</td><td>${(s.field_accuracy*100).toFixed(1)}%</td><td>${(s.coverage*100).toFixed(1)}%</td><td>${s.invented_answers}/${s.unknown_total}</td><td>${((s.slot_accuracy_48_photos ?? s.slot_accuracy)*100).toFixed(1)}%</td><td>${(s.flag_f1*100).toFixed(1)}%</td><td>-</td></tr>`;
+  }
+  html += '</tbody></table>';
+  if (rep.splits.mutations?.details) {
+    html += '<h3 style="margin-top:14px;">Mutation-by-Mutation Audit</h3><table><thead><tr><th>ID</th><th>Type</th><th>Detected</th><th>Expected</th></tr></thead><tbody>';
+    for (const d of rep.splits.mutations.details) {
+      html += `<tr><td>${d.id}</td><td>${d.mutation_type}</td><td>${d.detected ? '<span class="pill pill-green">PASS</span>' : '<span class="pill pill-red">MISS</span>'}</td><td class="small">${(d.expected_codes || []).join(', ')}</td></tr>`;
+    }
+    html += '</tbody></table>';
+  }
+  document.getElementById('benchTable').innerHTML = html;
+}
+
+init();
+</script>
+</body>
+</html>

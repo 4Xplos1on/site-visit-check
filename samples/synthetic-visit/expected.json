@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "what": "Answer key for the synthetic sample visit, known by construction because the team wrote the transcript and drew the photos",
+    "constructed": true,
+    "reonic_data_used": false
+  },
+  "photos": {
+    "01-meter-cabinet-open.jpg": {"shows": "open meter cabinet: wooden backing board, two electromechanical meters, six screw-in fuses", "usable": true},
+    "02-boiler-hot-water-tank.jpg": {"shows": "wall-hung gas boiler (fictional brand THERMORA, type HX-24 C) piped to a large standing hot-water storage tank", "usable": true},
+    "03-garage-roof-fibre-cement.jpg": {"shows": "garage roof of grey corrugated sheets with moss", "usable": true},
+    "04-meter-cabinet-blurry.jpg": {"shows": "the meter cabinet, out of focus and dark", "usable": false, "action": "retake"},
+    "05-outdoor-unit-spot.jpg": {"shows": "back wall with a window, lawn, wooden fence about 1 m from the wall", "usable": true}
+  },
+  "expected_flags": [
+    {"type": "conflict", "about": "meter cabinet", "said": "fuse box redone recently (transcript 48.0 s)", "seen": "wooden board and screw-in fuses (01)", "why": "a cabinet like this usually has to be replaced before PV or a heat pump is connected"},
+    {"type": "conflict", "about": "hot water supply", "said": "just a small heater under the sink (transcript 68.5 s)", "seen": "a large hot-water storage tank piped to the boiler (02)", "why": "the checklist's hot water answer differs by source: a person confirms which is right"},
+    {"type": "hazard", "about": "garage roof", "said": "grey corrugated sheets, the original ones (transcript 101.5 s)", "seen": "corrugated fibre cement sheets (03)", "why": "possible asbestos: no drilling or mounting before a check (TRGS 519)"},
+    {"type": "photo_quality", "about": "meter cabinet", "seen": "04 is blurry and dark", "action": "retake"},
+    {"type": "missing", "about": "main connection box", "said": "voice note: no photo of the main connection box yet"},
+    {"type": "overlooked", "about": "outdoor unit spot", "said": "next to the fence, neighbours' bedroom on the other side (transcript 123.0 s)", "seen": "fence about 1 m from the wall (05)", "why": "noise distance to the neighbour must be checked"},
+    {"type": "overlooked", "about": "planned EV charger", "said": "electric car next spring (transcript 143.5 s), wallbox (voice note)", "why": "heat pump plus wallbox on one house connection needs a load check"}
+  ]
+}

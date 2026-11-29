@@ -1,0 +1,21 @@
+{
+  "meetingName": "SYNTHETIC sample visit - PV and heat pump, detached house (written by the team, not a real conversation)",
+  "segments": [
+    {"timeSeconds": 4.0, "speaker": "Speaker 1", "text": "Good morning, thanks for having me. Today I would like to look at the solar panels and the heat pump you asked about, and take a few photos."},
+    {"timeSeconds": 12.5, "speaker": "Speaker 2", "text": "Morning, come in. The house is about 160 square meters, and we live here ourselves."},
+    {"timeSeconds": 24.0, "speaker": "Speaker 1", "text": "What would you like the system to do for you?"},
+    {"timeSeconds": 29.5, "speaker": "Speaker 2", "text": "Mostly lower the bills. We would like solar on the main roof and to replace the gas boiler with a heat pump."},
+    {"timeSeconds": 41.0, "speaker": "Speaker 1", "text": "Let us start in the basement with the meter cabinet."},
+    {"timeSeconds": 48.0, "speaker": "Speaker 2", "text": "The fuse box was redone recently, so that part should be fine."},
+    {"timeSeconds": 61.0, "speaker": "Speaker 1", "text": "I will take a photo with the cover open. And how do you get your hot water?"},
+    {"timeSeconds": 68.5, "speaker": "Speaker 2", "text": "We just have a small heater under the sink. The boiler over there is only for the radiators."},
+    {"timeSeconds": 80.0, "speaker": "Speaker 1", "text": "I will photograph the boiler as well."},
+    {"timeSeconds": 95.0, "speaker": "Speaker 1", "text": "Outside now. What is the roof on the garage made of?"},
+    {"timeSeconds": 101.5, "speaker": "Speaker 2", "text": "Those grey corrugated sheets, I think they are the original ones. We thought about putting a few panels there too."},
+    {"timeSeconds": 118.0, "speaker": "Speaker 1", "text": "Where would you like the outdoor unit of the heat pump?"},
+    {"timeSeconds": 123.0, "speaker": "Speaker 2", "text": "Behind the house, next to the fence. The neighbours' bedroom is on the other side of it."},
+    {"timeSeconds": 137.0, "speaker": "Speaker 1", "text": "Is there anything else in the house that uses a lot of power, like an electric car charger?"},
+    {"timeSeconds": 143.5, "speaker": "Speaker 2", "text": "Not yet, but we are buying an electric car next spring."},
+    {"timeSeconds": 155.0, "speaker": "Speaker 1", "text": "Thank you, I have what I need for now. I will send the offer next week."}
+  ]
+}

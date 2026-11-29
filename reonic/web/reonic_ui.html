@@ -1,0 +1,3531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Site-visit check · Baustellendokumentation &amp; Planner</title>
+<style>
+  :root {
+    --bg: #F8F9FB;
+    --surface: #FFFFFF;
+    --surface-subtle: #F3F5F8;
+    --border: #E5E7EB;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --muted: #64748B;
+    --blue: #2563EB;
+    --blue-hover: #1D4ED8;
+    --blue-active: #1E40AF;
+    --blue-tint: #EFF6FF;
+    --blue-border: #BFDBFE;
+    --green: #059669;
+    --green-ink: #047857;
+    --green-tint: #ECFDF5;
+    --green-border: #A7F3D0;
+    --amber: #D97706;
+    --amber-ink: #B45309;
+    --amber-tint: #FFFBEB;
+    --amber-border: #FDE68A;
+    --red: #DC2626;
+    --red-ink: #B91C1C;
+    --red-tint: #FEF2F2;
+    --red-border: #FECACA;
+    --slate-tint: #F1F5F9;
+    --radius-card: 16px;
+    --radius-control: 12px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --shadow-cta: 0 6px 18px rgba(37, 99, 235, 0.24);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+  }
+
+  /* Sticky iOS-clean Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Segmented Control (iOS native feel) */
+  .seg-control {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--blue);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .pill-blue { background: var(--blue-tint); color: var(--blue-hover); border-color: var(--blue-border); }
+  .pill-green { background: var(--green-tint); color: var(--green-ink); border-color: var(--green-border); }
+  .pill-amber { background: var(--amber-tint); color: var(--amber-ink); border-color: var(--amber-border); }
+  .pill-red { background: var(--red-tint); color: var(--red-ink); border-color: var(--red-border); }
+  .pill-slate { background: var(--slate-tint); color: var(--ink-2); border-color: var(--border); }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* Views */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .phone-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+  .planner-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 14px;
+  }
+  .card-tight { padding: 12px 14px; }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Judge Tryout Banner */
+  .tryout-banner {
+    background: var(--blue-tint);
+    border: 1px solid var(--blue-border);
+    border-radius: var(--radius-card);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tryout-banner strong {
+    color: var(--blue-active);
+    font-size: 13px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .tryout-banner p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #1E3A8A;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 650;
+    padding: 9px 14px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--blue);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+  .btn-soft-blue {
+    background: var(--blue-tint);
+    color: var(--blue-hover);
+    border-color: var(--blue-border);
+  }
+  .btn-soft-blue:hover:not(:disabled) { background: #DBEAFE; }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
+  .btn-dark {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .btn-dark:hover:not(:disabled) { background: #1E293B; }
+  .btn-danger-soft {
+    background: var(--red-tint);
+    color: var(--red-ink);
+    border-color: var(--red-border);
+  }
+  .btn-danger-soft:hover:not(:disabled) { background: #FEE2E2; }
+  .btn-danger {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .btn-danger:hover:not(:disabled) { background: var(--red-ink); }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+  .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; }
+
+  /* Hero Take Site Photo Button */
+  .cta-capture {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--blue);
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: var(--shadow-cta);
+    transition: background 0.14s, transform 0.08s;
+  }
+  .cta-capture:hover:not(:disabled) { background: var(--blue-hover); }
+  .cta-capture:active:not(:disabled) { transform: scale(0.99); }
+  .cta-capture .cta-de {
+    font-size: 12.5px;
+    font-weight: 500;
+    opacity: 0.88;
+  }
+
+  /* Photo Stage & HTML5 Canvas Overlay */
+  .photo-stage {
+    position: relative;
+    margin-top: 14px;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    border: 1.5px dashed var(--border-strong);
+    min-height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .photo-stage.has-image {
+    border-style: solid;
+    border-color: var(--border);
+    background: #0F172A;
+    padding: 0;
+  }
+  .stage-empty {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    width: 100%;
+  }
+  .stage-empty-plus {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--blue-tint);
+    color: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .stage-empty-title {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--blue);
+  }
+  .stage-empty-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .canvas-stage-inner {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 0;
+  }
+  .canvas-stage-inner img {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    width: auto;
+    height: auto;
+    user-select: none;
+  }
+  .canvas-stage-inner canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Live Elapsed Stopwatch Pill */
+  .stopwatch-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  }
+  .stopwatch-pill.visible { display: inline-flex; }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2.2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #60A5FA;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Per-Photo Outcome Card */
+  .outcome-card {
+    margin-top: 12px;
+    border-radius: 14px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .outcome-card.good {
+    background: var(--green-tint);
+    border-color: var(--green-border);
+  }
+  .outcome-card.retake {
+    background: var(--red-tint);
+    border-color: var(--red-border);
+  }
+  .outcome-card.review {
+    background: var(--amber-tint);
+    border-color: var(--amber-border);
+  }
+  .outcome-card.offline {
+    background: var(--amber-tint);
+    border-color: var(--amber-border);
+  }
+  .outcome-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .outcome-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .outcome-text {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  /* Neutral Counter Strip */
+  .counter-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .counter-main {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .privacy-row {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* iOS Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ios-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .ios-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #CBD5E1;
+    border-radius: 999px;
+    transition: background 0.18s;
+  }
+  .ios-slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+    transition: transform 0.18s;
+  }
+  .ios-switch input:checked + .ios-slider { background: var(--blue); }
+  .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
+
+  /* Form Controls */
+  select, input[type="text"], input[type="search"], input[type="number"] {
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  select:focus, input[type="text"]:focus, input[type="search"]:focus, input[type="number"]:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .grid-2-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .planner-grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) {
+    .planner-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Hint & Flag Items */
+  .hint-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    border-radius: 12px;
+    padding: 11px 12px;
+    background: var(--surface);
+    margin-bottom: 9px;
+  }
+  .hint-item.high { border-left-color: var(--red); background: #FFFDFD; }
+  .hint-item.conflict { border-left-color: var(--red); background: var(--red-tint); border-color: var(--red-border); }
+  .hint-item:last-child { margin-bottom: 0; }
+  .hint-body { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 4px 0; }
+  .hint-why { font-size: 12px; color: var(--muted); }
+
+  /* Clean Field Photo List Rows */
+  .photo-list-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .photo-list-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .photo-list-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+    background: var(--surface-subtle);
+  }
+  .photo-list-meta { flex: 1; min-width: 0; }
+  .photo-list-name {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .photo-list-sub {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  /* 4-Step Evidence Trail Card */
+  .trail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 780px) {
+    .trail-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .trail-step {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 12px;
+    background: var(--surface-subtle);
+  }
+  .trail-step.done {
+    background: var(--surface);
+    border-color: var(--blue-border);
+  }
+  .trail-step.verified {
+    background: var(--green-tint);
+    border-color: var(--green-border);
+  }
+  .trail-num {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .trail-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .trail-val {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Zone Filter Bar */
+  .zone-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .zone-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .zone-chip:hover { background: var(--surface-subtle); }
+  .zone-chip.selected {
+    border-color: var(--blue);
+    background: var(--blue-tint);
+    color: var(--blue-active);
+  }
+  .z-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .z-red { background: var(--red); }
+  .z-amber { background: var(--amber); }
+  .z-inspected { background: var(--green); }
+  .z-uninspected { background: #94A3B8; }
+
+  /* Checklist Rows */
+  .checklist-scroll {
+    max-height: 760px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .check-row {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .check-crumb {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .check-val {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .check-val strong { color: var(--ink); }
+  .ev-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    margin: 6px 6px 0 0;
+  }
+  .ev-chip.clickable {
+    background: var(--blue-tint);
+    border-color: var(--blue-border);
+    color: var(--blue-hover);
+    cursor: pointer;
+  }
+  .ev-chip.clickable:hover { background: #DBEAFE; }
+
+  .editor-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .checkbox-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .cb-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  /* Planner Photo Evidence Grid */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 10px;
+  }
+  .photo-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
+  }
+  .photo-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+  .photo-card-img-wrap {
+    position: relative;
+    height: 104px;
+    background: var(--surface-subtle);
+  }
+  .photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-box-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 650;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .photo-card-cap {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+  .photo-card-cat {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .photo-card-slot {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Lightbox Modal */
+  .lightbox-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .lightbox-backdrop.open { display: flex; }
+  .lightbox-dialog {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 880px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    padding: 16px;
+  }
+  .lightbox-stage {
+    margin-top: 12px;
+    background: #0F172A;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 220px;
+  }
+  .lightbox-stage .canvas-stage-inner img {
+    max-height: 62vh;
+  }
+
+  /* Inline Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 120;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .small { font-size: 12.5px; color: var(--muted); }
+  .mt-8 { margin-top: 8px; }
+  .mt-10 { margin-top: 10px; }
+  .mt-12 { margin-top: 12px; }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #FFFFFF;
+  }
+
+  .sample-thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .sample-thumb {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+  }
+  .sample-thumb img { width: 100%; height: 68px; object-fit: cover; display: block; }
+  .sample-thumb span { display: block; padding: 4px 6px; font-size: 10.5px; color: var(--muted); }
+
+  .equip-result-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .equip-result-box a { color: var(--blue); font-weight: 600; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Site-visit check · Baustellendokumentation</div>
+        <div class="brand-sub">Independent Site-Visit Prototype · Photo Check &amp; Planner Evidence</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="seg-control" role="tablist" aria-label="View mode">
+        <button id="navPhoneBtn" class="seg-btn active" role="tab" aria-selected="true" data-action="switch-view" data-view="phone">Phone Capture</button>
+        <button id="navPlannerBtn" class="seg-btn" role="tab" aria-selected="false" data-action="switch-view" data-view="planner">Planner View</button>
+      </div>
+      <span id="engineStatusPill" class="pill pill-slate">Connecting...</span>
+    </div>
+  </div>
+</header>
+
+<!-- ====================================================================== -->
+<!-- VIEW 1: PHONE CAPTURE MODE (DEFAULT 1-COLUMN)                          -->
+<!-- ====================================================================== -->
+<main id="view-phone" class="view-panel active">
+  <div class="phone-wrap">
+
+    <!-- Judge Tryout Mode Banner -->
+    <div id="judgeTryoutBanner" class="tryout-banner">
+      <div>
+        <strong>Judge Tryout Mode · No Login Needed</strong>
+        <p>Snap any real photo (site equipment, cropped/blurry shot, or everyday object). Every photo is checked privately in seconds. Use <b>Reset Visit</b> between tests.</p>
+      </div>
+      <button class="btn btn-xs btn-secondary" data-action="dismiss-tryout" aria-label="Dismiss banner">Hide</button>
+    </div>
+
+    <!-- Neutral Status Counter Card -->
+    <section class="card card-tight">
+      <div class="counter-strip">
+        <div>
+          <div id="phoneNeutralCounter" class="counter-main">0 open / waiting for first photo</div>
+          <div id="phoneCaptureMeta" class="small">Session: live_hud · 0 photos captured</div>
+        </div>
+        <span id="phoneModePill" class="pill pill-blue">Photo-Only Mode</span>
+      </div>
+      <div class="privacy-row">
+        <span>Private on-screen only (never spoken aloud)</span>
+        <span id="lockScreenPreviewPill" class="pill pill-slate">Lock screen: No items to check</span>
+      </div>
+    </section>
+
+    <!-- Retake Target Indicator (only shown when 1-tap retake is primed) -->
+    <div id="retakeTargetBanner" class="card card-tight" style="display:none; background:var(--amber-tint); border-color:var(--amber-border);">
+      <div class="row-between">
+        <span style="font-size:13px; font-weight:650; color:var(--amber-ink);" id="retakeTargetText">Retaking photo...</span>
+        <button class="btn btn-xs btn-secondary" data-action="cancel-retake">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Offline Cellar Queue Banner (honest localStorage verification) -->
+    <section id="offlineQueueCard" class="card card-tight" style="display:none; background:var(--amber-tint); border-color:var(--amber-border);">
+      <div class="row-between">
+        <div>
+          <strong id="offlineQueueTitle" style="font-size:13.5px; color:var(--amber-ink);">Offline Cellar Queue</strong>
+          <div id="offlineQueueSub" class="small" style="color:var(--ink-2);">Saved locally (not checked yet).</div>
+        </div>
+        <button id="syncOfflineBtn" class="btn btn-sm btn-primary" data-action="sync-offline">Sync Queue</button>
+      </div>
+    </section>
+
+    <!-- Primary Photo Capture Card -->
+    <section class="card">
+      <button id="takePhotoBtn" class="cta-capture" data-action="trigger-camera">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Take Site Photo <span class="cta-de">/ Foto aufnehmen</span></span>
+      </button>
+      <input id="uploadPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+
+      <!-- Captured Photo Stage + HTML5 Canvas Overlay + Live Stopwatch -->
+      <div id="phonePhotoStage" class="photo-stage">
+        <div id="phoneStageEmpty" class="stage-empty" data-action="trigger-camera">
+          <div class="stage-empty-plus">+</div>
+          <div class="stage-empty-title">Foto hinzufügen · Add Site Photo</div>
+          <div class="stage-empty-sub">Meter cabinet, roof, tiles, HAK, or boiler room. Marked regions appear directly on the photo.</div>
+        </div>
+
+        <div id="phoneCanvasWrap" class="canvas-stage-inner" style="display:none;">
+          <img id="phonePreviewImg" alt="Captured site photo preview" />
+          <canvas id="phoneOverlayCanvas"></canvas>
+        </div>
+
+        <div id="stopwatchPill" class="stopwatch-pill" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="stopwatchLabel">Checking... 0.0s</span>
+        </div>
+      </div>
+
+      <!-- Overlay toggle & box legend (shown when validated bounding boxes exist) -->
+      <div id="phoneBoxesBar" class="row-between mt-8" style="display:none;">
+        <div id="phoneBoxesList" class="row"></div>
+        <button id="togglePhoneBoxesBtn" class="btn btn-xs btn-secondary" data-action="toggle-phone-boxes">Hide markings</button>
+      </div>
+
+      <!-- Quiet Receipt OR Private Retake Card -->
+      <div id="photoOutcomeCard" class="outcome-card" style="display:none;"></div>
+    </section>
+
+    <!-- Visit Checks: Check Now (mid_visit) + Check Before Leaving (departure) -->
+    <section class="card">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">Visit Check · Baustellen-Check</h2>
+          <div class="card-sub">Checks all captured photos against the checklist without interrupting the homeowner.</div>
+        </div>
+      </div>
+
+      <div class="grid-2-equal">
+        <button id="checkNowBtn" class="btn btn-soft-blue" data-action="check-mid-visit">Check Now</button>
+        <button id="checkDepartureBtn" class="btn btn-dark" data-action="check-departure">Check Before Leaving</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="font-size:13.5px;">Private On-Site Hints</strong>
+        <span id="hintCountPill" class="pill pill-slate">0 active</span>
+      </div>
+      <div id="phoneHintsList">
+        <div class="small">No immediate check flagged yet. Snap a photo or tap <b>Check Now</b>.</div>
+      </div>
+    </section>
+
+    <!-- Active Captured Photos (Dateien list) -->
+    <section id="capturedPhotosCard" class="card" style="display:none;">
+      <div class="section-head" style="margin-bottom:6px;">
+        <div>
+          <h2 class="card-title">Dateien · Captured Visit Photos</h2>
+          <div class="card-sub">Tap a photo to inspect its markings or retake it cleanly.</div>
+        </div>
+        <span id="capturedCountPill" class="pill pill-blue">0 active</span>
+      </div>
+      <div id="phonePhotoList"></div>
+    </section>
+
+    <!-- Mic Consent Toggle Card (OFF by default -> Photo-only mode) -->
+    <section class="card card-tight">
+      <div class="switch-row">
+        <div>
+          <div style="font-size:13.5px; font-weight:700; color:var(--ink);">Microphone &amp; Voice Notes</div>
+          <div class="small">Consent (§ 201 StGB + EU AI Act Art. 50) · OFF = Photo-only mode</div>
+        </div>
+        <label class="ios-switch" aria-label="Audio recording consent">
+          <input id="consentToggle" type="checkbox" />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
+      <div id="voiceSection" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <label class="row" style="font-size:12.5px; color:var(--ink-2); margin-bottom:8px; cursor:pointer;">
+          <input id="withTranscriptToggle" type="checkbox" />
+          <span>Also cross-check next photo against transcript so far</span>
+        </label>
+        <div class="row">
+          <input id="voiceNoteInput" type="text" style="flex:1; min-width:160px;" placeholder='Add dictated note (e.g. "Meter box was updated recently")' />
+          <button class="btn btn-sm btn-primary" data-action="send-voice-note">Add Note</button>
+          <button class="btn btn-sm btn-secondary" data-action="trigger-wav">WAV (Gradium)</button>
+          <input id="uploadWavInput" type="file" accept="audio/wav,.wav" style="display:none;" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <label for="pasteTranscriptInput" style="display:block; font-size:12.5px; font-weight:650; color:var(--ink); margin-bottom:6px;">Typed / Pasted Homeowner Quote (no mic recording)</label>
+        <textarea id="pasteTranscriptInput" rows="2" style="width:100%; font-family:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; padding:8px 10px;" placeholder='Paste quote or transcript line (e.g. "The fuse box was updated recently, should be completely fine.")'></textarea>
+        <button id="sendPastedNoteBtn" class="btn btn-sm btn-soft-blue mt-8" style="width:100%;" data-action="send-pasted-note">Check Pasted Quote Against Photos</button>
+      </div>
+    </section>
+
+    <!-- Second Screen & Session Controls -->
+    <section class="card card-tight">
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-sm btn-soft-blue" style="flex:1;" data-action="copy-planner-link">Copy 2nd-Screen Planner Link</button>
+        <button class="btn btn-sm btn-secondary" data-action="switch-view" data-view="planner">Open Planner</button>
+        <button class="btn btn-sm btn-danger-soft" data-action="reset-visit">Reset Visit</button>
+      </div>
+
+      <!-- Optional tucked demo catalog picker (hidden by default so Phone Capture stays uncluttered) -->
+      <details id="sampleCatalogDetails" style="display:none; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <summary class="small" style="cursor:pointer; font-weight:650; color:var(--blue);">Optional: Test with sample site photos</summary>
+        <div id="samplePhotoGrid" class="sample-thumb-grid"></div>
+      </details>
+    </section>
+
+  </div>
+</main>
+
+<!-- ====================================================================== -->
+<!-- VIEW 2: PLANNER WORKBENCH (?view=planner&session=live_hud&token=...)   -->
+<!-- ====================================================================== -->
+<main id="view-planner" class="view-panel">
+  <div class="planner-wrap">
+
+    <!-- Planner Top Toolbar -->
+    <section class="card card-tight">
+      <div class="row-between">
+        <div class="row">
+          <label for="plannerVisitSelect" class="small" style="font-weight:650; color:var(--ink);">Visit:</label>
+          <select id="plannerVisitSelect" style="min-width:250px; max-width:100%;"></select>
+          <button class="btn btn-sm btn-secondary" data-action="planner-open-visit">Load</button>
+          <span id="plannerSyncPill" class="pill pill-green" style="display:none;">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="plannerSyncText">Live sync · 3s</span>
+          </span>
+        </div>
+        <div class="row">
+          <button id="plannerReanalyzeBtn" class="btn btn-sm btn-soft-blue" data-action="planner-reanalyze">Re-Analyse</button>
+          <button class="btn btn-sm btn-secondary" data-action="copy-planner-link">Copy Planner Link</button>
+          <button id="plannerExportBtn" class="btn btn-sm btn-primary" data-action="planner-export">Export h360Offer JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planner Empty / Waiting / Auth State Banner -->
+    <section id="plannerNoticeCard" class="card" style="display:none;"></section>
+
+    <!-- 4-Step Evidence Trail Card -->
+    <section id="evidenceTrailCard" class="card" style="display:none;">
+      <div class="row-between">
+        <div>
+          <h2 class="card-title">Evidence Trail · Nachweiskette</h2>
+          <div class="card-sub">Every checklist answer links back to active site photos, retakes, quotes, or planner confirmation.</div>
+        </div>
+        <div class="row">
+          <span id="trailRevPill" class="pill pill-blue">Rev 0</span>
+          <span id="trailConsentPill" class="pill pill-slate">Photo-only</span>
+        </div>
+      </div>
+      <div id="trailStepsGrid" class="trail-grid"></div>
+    </section>
+
+    <!-- Truthful Handoff & 5-Zone Summary Strip -->
+    <section id="plannerSummaryCard" class="card card-tight" style="display:none;">
+      <div class="row-between">
+        <div>
+          <div id="plannerSummaryTitle" style="font-size:15px; font-weight:750; color:var(--ink);">Planner Review</div>
+          <div id="plannerSummarySub" class="small">Loading visit state...</div>
+        </div>
+        <div class="row" id="plannerSummaryPills"></div>
+      </div>
+      <div id="plannerZoneBar" class="zone-bar"></div>
+    </section>
+
+    <!-- Main 2-Column Planner Grid -->
+    <div id="plannerWorkspaceGrid" class="planner-grid" style="display:none;">
+
+      <!-- Left Column: Full Schema-Typed Inline Checklist Editor -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="card-title">Checkliste · Schema-Typed Inline Editor</h2>
+            <div class="card-sub">Edit any field and save an override. Saved overrides survive <b>Re-Analyse</b>.</div>
+          </div>
+          <span id="checklistCountPill" class="pill pill-slate">0 items</span>
+        </div>
+
+        <div class="row-between" style="margin-bottom:10px;">
+          <div id="checklistFilterPills" class="filter-pills">
+            <button class="filter-pill active" data-action="filter-checklist" data-filter="all">All</button>
+            <button class="filter-pill" data-action="filter-checklist" data-filter="attention">Conflicts &amp; Review</button>
+            <button class="filter-pill" data-action="filter-checklist" data-filter="filled">Filled</button>
+            <button class="filter-pill" data-action="filter-checklist" data-filter="unknown">Unknown</button>
+          </div>
+          <input id="checklistSearchInput" type="search" placeholder="Filter checklist items..." style="min-width:190px;" />
+        </div>
+
+        <div id="checklistContainer" class="checklist-scroll"></div>
+      </section>
+
+      <!-- Right Column Stack -->
+      <div>
+
+        <!-- Flags, Conflicts & Engineering Checks -->
+        <section class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-title">Flags, Conflicts &amp; Specialist Checks</h2>
+              <div class="card-sub">Tap any photo chip to inspect the marked evidence region.</div>
+            </div>
+            <span id="plannerFlagCountPill" class="pill pill-slate">0 flags</span>
+          </div>
+          <div id="plannerFlagsList" style="max-height:300px; overflow-y:auto;"></div>
+        </section>
+
+        <!-- Clickable Photo Evidence Grid -->
+        <section class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div>
+              <h2 class="card-title">Photo Evidence · Fotos &amp; Markierungen</h2>
+              <div class="card-sub">Click any photo to open lightbox with its <code>box_2d</code> region overlay.</div>
+            </div>
+            <span id="plannerPhotoCountPill" class="pill pill-blue">0 photos</span>
+          </div>
+          <div id="plannerPhotosGrid" class="photo-grid"></div>
+        </section>
+
+        <!-- Tavily Exact-Model Equipment Lookup Card -->
+        <section class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-title">Equipment Spec Lookup · Tavily</h2>
+              <div class="card-sub">Exact-model nameplate lookup only (dimensions &amp; production years, always confirm on site).</div>
+            </div>
+            <span class="pill pill-amber">Zu bestätigen</span>
+          </div>
+          <div class="row">
+            <input id="equipMfgInput" type="text" style="flex:1; min-width:120px;" placeholder="Manufacturer (e.g. Viessmann)" />
+            <input id="equipModelInput" type="text" style="flex:1; min-width:140px;" placeholder="Exact model (e.g. Vitodens 200-W)" />
+            <button id="equipLookupBtn" class="btn btn-sm btn-primary" data-action="lookup-equipment">Lookup Spec</button>
+          </div>
+          <div id="equipLookupResult"></div>
+        </section>
+
+        <!-- Saved Corrections & Recurring Gaps (ClickHouse / Local) -->
+        <section class="card card-tight">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:13.5px;">Saved Corrections &amp; Recurring Flags</strong>
+            <span id="analyticsModePill" class="pill pill-slate">local</span>
+          </div>
+          <div id="plannerCorrectionsBox" class="small">Loading correction log...</div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ====================================================================== -->
+<!-- CLICKABLE PHOTO EVIDENCE LIGHTBOX WITH MARKED box_2d CANVAS OVERLAY    -->
+<!-- ====================================================================== -->
+<div id="photoLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+  <div class="lightbox-dialog">
+    <div class="row-between">
+      <div>
+        <div id="lightboxTitle" style="font-size:15.5px; font-weight:750; color:var(--ink);">Photo Evidence</div>
+        <div id="lightboxMeta" class="small"></div>
+      </div>
+      <div class="row">
+        <button id="toggleLightboxBoxesBtn" class="btn btn-xs btn-secondary" data-action="toggle-lightbox-boxes">Hide markings</button>
+        <button class="btn btn-xs btn-secondary" data-action="close-lightbox" aria-label="Close lightbox">Close</button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage">
+      <div class="canvas-stage-inner">
+        <img id="lightboxImg" alt="Evidence photo full view" />
+        <canvas id="lightboxCanvas"></canvas>
+      </div>
+    </div>
+
+    <div id="lightboxDetails" class="mt-10"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="/image_resize.js"></script>
+<script src="/client_qa.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // STATE
+  // =========================================================================
+  const OFFLINE_QUEUE_KEY = 'sitegate_field_ui_offline_queue_v1';
+  const PLANNER_POLL_MS = 3000;
+
+  let activeView = 'phone';
+  let hasLiveGemini = false;
+  let schemaByItemId = {};
+  let slotTitleByPartId = {};
+  let catalogPhotos = [];
+
+  // Phone capture session state
+  let phoneSessionId = 'live_hud';
+  let latestPhonePayload = null;
+  let lastUploadedPhotoId = null;
+  let pendingSupersedesPhotoId = null;
+  let currentPreviewBoxes = [];
+  let showPhoneBoxes = true;
+  let stopwatchTimer = null;
+  let stopwatchStartMs = 0;
+
+  // Planner session state
+  let plannerSessionId = 'live_hud';
+  let plannerToken = '';
+  let plannerPolling = false;
+  let plannerPollTimer = null;
+  let lastPlannerRevision = null;
+  let currentPlannerData = null;
+  let activeZoneFilter = null;
+  let checklistFilter = 'all';
+  let checklistQuery = '';
+
+  // Lightbox state
+  let lightboxBoxes = [];
+  let showLightboxBoxes = true;
+
+  // =========================================================================
+  // SAFETY & FORMATTING HELPERS (ZERO XSS, ZERO UNSAFE URLS)
+  // =========================================================================
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHttpUrl(raw) {
+    if (!raw) return '';
+    try {
+      const u = new URL(String(raw), window.location.origin);
+      if (u.protocol === 'https:') return u.href;
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.classList.add('show');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function formatCategory(cat) {
+    const raw = String(cat || 'photo').replace(/_/g, ' ').trim();
+    if (!raw) return 'Photo';
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+
+  function shortPhotoName(file) {
+    const s = String(file || '');
+    if (s.startsWith('upload_')) return s;
+    if (s.length > 26) return s.slice(0, 10) + '...' + s.slice(-10);
+    return s;
+  }
+
+  function slotLabelFor(partId) {
+    if (!partId || partId === 'none') return 'Unassigned slot';
+    return slotTitleByPartId[partId] || ('Slot ' + String(partId).slice(0, 8));
+  }
+
+  async function apiFetchJson(url, opts = {}, timeoutMs = 25000) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { ...opts, signal: ctrl.signal });
+      if (!resp.ok) {
+        let errDetail = 'HTTP ' + resp.status;
+        try {
+          const errJson = await resp.json();
+          if (errJson && errJson.error) errDetail = errJson.error + ' (HTTP ' + resp.status + ')';
+        } catch {
+          // keep status text
+        }
+        const err = new Error(errDetail);
+        err.status = resp.status;
+        throw err;
+      }
+      return await resp.json();
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+
+  // =========================================================================
+  // BOUNDING BOX VALIDATION & HTML5 CANVAS OVERLAY ("Zu bestätigen")
+  // =========================================================================
+  function validateBoundingBoxes(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const out = [];
+    for (const item of rawList) {
+      if (!item || typeof item !== 'object') continue;
+      const b = item.box_2d;
+      if (!Array.isArray(b) || b.length !== 4) continue;
+      const nums = b.map(Number);
+      if (nums.some(v => !Number.isFinite(v) || v < 0 || v > 1000)) continue;
+      const [ymin, xmin, ymax, xmax] = nums;
+      if (ymax <= ymin || xmax <= xmin) continue;
+      out.push({
+        label: String(item.label || '').trim().slice(0, 48),
+        box_2d: [ymin, xmin, ymax, xmax],
+        severity: String(item.severity || 'medium').toLowerCase(),
+      });
+      if (out.length >= 6) break;
+    }
+    return out;
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawBoxesOnCanvas(imgEl, canvasEl, boxes, visible = true) {
+    if (!imgEl || !canvasEl) return;
+    const rect = imgEl.getBoundingClientRect();
+    const cssW = Math.round(rect.width);
+    const cssH = Math.round(rect.height);
+    if (cssW <= 0 || cssH <= 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasEl.width = Math.round(cssW * dpr);
+    canvasEl.height = Math.round(cssH * dpr);
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    if (!visible || !boxes || !boxes.length) return;
+
+    const palette = {
+      high: { stroke: '#DC2626', fill: 'rgba(220, 38, 38, 0.14)', dot: '#EF4444' },
+      medium: { stroke: '#D97706', fill: 'rgba(217, 119, 6, 0.14)', dot: '#F59E0B' },
+      info: { stroke: '#2563EB', fill: 'rgba(37, 99, 235, 0.14)', dot: '#3B82F6' },
+    };
+
+    for (const item of boxes) {
+      const [ymin, xmin, ymax, xmax] = item.box_2d;
+      const x = (xmin / 1000) * cssW;
+      const y = (ymin / 1000) * cssH;
+      const w = Math.max(12, ((xmax - xmin) / 1000) * cssW);
+      const h = Math.max(12, ((ymax - ymin) / 1000) * cssH);
+      const col = palette[item.severity] || palette.info;
+
+      // Subtle translucent region fill
+      drawRoundedRectPath(ctx, x, y, w, h, 8);
+      ctx.fillStyle = col.fill;
+      ctx.fill();
+
+      // White outer halo for contrast on dark electrical cabinets
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.stroke();
+
+      // Crisp colored bounding frame
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = col.stroke;
+      ctx.stroke();
+
+      // Frosted dark pill callout: "Zu bestätigen · <label>"
+      const pillText = item.label ? ('Zu bestätigen · ' + item.label) : 'Zu bestätigen / Confirm';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      const textMetrics = ctx.measureText(pillText);
+      const padX = 10;
+      const dotSpace = 12;
+      const pillH = 24;
+      const maxPillW = Math.max(80, cssW - 12);
+      let drawText = pillText;
+      let pillW = Math.ceil(textMetrics.width) + padX * 2 + dotSpace;
+      if (pillW > maxPillW) {
+        while (drawText.length > 8 && ctx.measureText(drawText + '...').width + padX * 2 + dotSpace > maxPillW) {
+          drawText = drawText.slice(0, -1);
+        }
+        drawText = drawText + '...';
+        pillW = Math.min(maxPillW, Math.ceil(ctx.measureText(drawText).width) + padX * 2 + dotSpace);
+      }
+
+      // Anchor neatly above box if space exists, else inside top edge; always clamped inside canvas
+      let px = Math.min(Math.max(6, x), Math.max(6, cssW - pillW - 6));
+      let py = y - pillH - 6;
+      if (py < 6) py = Math.min(y + 6, Math.max(6, cssH - pillH - 6));
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundedRectPath(ctx, px, py, pillW, pillH, 999);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle pill border
+      drawRoundedRectPath(ctx, px, py, pillW, pillH, 999);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.stroke();
+
+      // Severity dot inside pill
+      ctx.beginPath();
+      ctx.arc(px + padX + 3, py + pillH / 2, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = col.dot;
+      ctx.fill();
+
+      // Pill text
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(drawText, px + padX + dotSpace, py + pillH / 2 + 0.5);
+    }
+  }
+
+  // Keep canvas overlays pixel-locked on viewport resize
+  window.addEventListener('resize', () => {
+    const pImg = document.getElementById('phonePreviewImg');
+    const pCvs = document.getElementById('phoneOverlayCanvas');
+    if (pImg && pCvs && pImg.src && currentPreviewBoxes.length) {
+      drawBoxesOnCanvas(pImg, pCvs, currentPreviewBoxes, showPhoneBoxes);
+    }
+    const lb = document.getElementById('photoLightbox');
+    if (lb && lb.classList.contains('open')) {
+      const lImg = document.getElementById('lightboxImg');
+      const lCvs = document.getElementById('lightboxCanvas');
+      drawBoxesOnCanvas(lImg, lCvs, lightboxBoxes, showLightboxBoxes);
+    }
+  });
+
+  // =========================================================================
+  // CLIENT-SIDE IMAGE QA (CALIBRATED aspect_256) & SAFE EXIF-AWARE RESIZING
+  // =========================================================================
+  async function preparePhotoForUpload(file) {
+    let dataUrl = '';
+    if (window.SiteGateResize && typeof window.SiteGateResize.resizeFile === 'function') {
+      const resized = await window.SiteGateResize.resizeFile(file, { maxDim: 1280, quality: 0.85 });
+      dataUrl = resized.dataUrl;
+    } else {
+      dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read selected image file.'));
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+    const clientQa = (window.SiteGateClientQA && typeof window.SiteGateClientQA.quickCheckDataUrl === 'function')
+      ? await window.SiteGateClientQA.quickCheckDataUrl(dataUrl)
+      : { warnings: [] };
+    return { dataUrl, clientQa };
+  }
+
+  // =========================================================================
+  // OFFLINE CELLAR QUEUE (HONEST localStorage SAVE CHECK)
+  // =========================================================================
+  function getOfflineQueue() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveOfflineQueue(queue) {
+    let savedOk = false;
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+      // Verify readback to be strictly honest about quota/private-mode limits
+      const verify = localStorage.getItem(OFFLINE_QUEUE_KEY);
+      savedOk = typeof verify === 'string';
+    } catch {
+      savedOk = false;
+    }
+    renderOfflineQueueBanner(queue.length, savedOk);
+    return savedOk;
+  }
+
+  function renderOfflineQueueBanner(count, savedOk) {
+    const card = document.getElementById('offlineQueueCard');
+    const title = document.getElementById('offlineQueueTitle');
+    const sub = document.getElementById('offlineQueueSub');
+    const btn = document.getElementById('syncOfflineBtn');
+    if (!card || !title || !sub || !btn) return;
+
+    if (!savedOk) {
+      card.style.display = 'block';
+      card.style.background = 'var(--red-tint)';
+      card.style.borderColor = 'var(--red-border)';
+      title.style.color = 'var(--red-ink)';
+      title.textContent = 'Storage full or blocked: photo NOT saved locally';
+      sub.textContent = 'Keep the photo in your camera roll and upload again once signal returns.';
+      btn.style.display = count > 0 ? 'inline-flex' : 'none';
+      return;
+    }
+
+    if (count > 0) {
+      card.style.display = 'block';
+      card.style.background = 'var(--amber-tint)';
+      card.style.borderColor = 'var(--amber-border)';
+      title.style.color = 'var(--amber-ink)';
+      title.textContent = 'Offline Cellar Queue: ' + count + ' photo' + (count === 1 ? '' : 's') + ' not checked yet';
+      sub.textContent = 'Saved in browser storage. Will sync as one summary when signal returns.';
+      btn.style.display = 'inline-flex';
+      btn.textContent = 'Sync Queue (' + count + ')';
+    } else {
+      card.style.display = 'none';
+    }
+  }
+
+  async function flushOfflineQueue() {
+    const queue = getOfflineQueue();
+    if (!queue.length) return;
+    const syncBtn = document.getElementById('syncOfflineBtn');
+    if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = 'Syncing...'; }
+
+    const consentNow = Boolean(document.getElementById('consentToggle')?.checked);
+    const remaining = [];
+    let syncedCount = 0;
+    let lastPayload = null;
+
+    for (const item of queue) {
+      const sendItem = { ...item };
+      if (sendItem.include_transcript_context && !consentNow) {
+        sendItem.include_transcript_context = false;
+      }
+      try {
+        const res = await apiFetchJson('/api/upload-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sendItem),
+        }, 25000);
+        syncedCount++;
+        lastPayload = res;
+      } catch {
+        remaining.push(item);
+      }
+    }
+
+    saveOfflineQueue(remaining);
+    if (syncBtn) syncBtn.disabled = false;
+
+    if (lastPayload) {
+      latestPhonePayload = lastPayload;
+      lastUploadedPhotoId = lastPayload.photo_id || lastUploadedPhotoId;
+      applyPhonePayload(lastPayload);
+      const hc = (lastPayload.result?.on_site_hints || []).length;
+      const nc = lastPayload.result?.not_captured_yet_count ?? 0;
+      renderPhotoOutcomeCard({
+        kind: hc > 0 ? 'retake' : 'good',
+        title: 'Cellar Sync Summary (' + syncedCount + ' synced)',
+        badge: remaining.length ? (remaining.length + ' still queued') : 'Synced',
+        text: hc > 0
+          ? (hc + ' item(s) to check before leaving.')
+          : ('Synced photos checked; ' + nc + ' required slot(s) not captured yet.'),
+      });
+      showToast('Synced ' + syncedCount + ' queued photo(s)');
+    } else if (remaining.length) {
+      showToast('Still offline: ' + remaining.length + ' photo(s) remain queued');
+    }
+  }
+  window.addEventListener('online', () => { flushOfflineQueue(); });
+
+  // =========================================================================
+  // LIVE ELAPSED-SECONDS STOPWATCH
+  // =========================================================================
+  function startStopwatch(prefixText = 'Checking...') {
+    stopStopwatch();
+    stopwatchStartMs = performance.now();
+    const pill = document.getElementById('stopwatchPill');
+    const lbl = document.getElementById('stopwatchLabel');
+    if (!pill || !lbl) return;
+    lbl.textContent = prefixText + ' 0.0s';
+    pill.classList.add('visible');
+    stopwatchTimer = setInterval(() => {
+      const sec = ((performance.now() - stopwatchStartMs) / 1000).toFixed(1);
+      lbl.textContent = prefixText + ' ' + sec + 's';
+    }, 100);
+  }
+
+  function stopStopwatch() {
+    if (stopwatchTimer) {
+      clearInterval(stopwatchTimer);
+      stopwatchTimer = null;
+    }
+    const elapsedSec = stopwatchStartMs ? (performance.now() - stopwatchStartMs) / 1000 : 0;
+    const pill = document.getElementById('stopwatchPill');
+    if (pill) pill.classList.remove('visible');
+    return elapsedSec;
+  }
+
+  // =========================================================================
+  // PHONE CAPTURE FLOW
+  // =========================================================================
+  function showPreviewImage(srcUrl, boxes = []) {
+    const stage = document.getElementById('phonePhotoStage');
+    const empty = document.getElementById('phoneStageEmpty');
+    const wrap = document.getElementById('phoneCanvasWrap');
+    const img = document.getElementById('phonePreviewImg');
+    const cvs = document.getElementById('phoneOverlayCanvas');
+    if (!stage || !empty || !wrap || !img || !cvs) return;
+
+    currentPreviewBoxes = validateBoundingBoxes(boxes);
+    stage.classList.add('has-image');
+    empty.style.display = 'none';
+    wrap.style.display = 'inline-block';
+
+    const paint = () => {
+      requestAnimationFrame(() => {
+        drawBoxesOnCanvas(img, cvs, currentPreviewBoxes, showPhoneBoxes);
+        renderPhoneBoxesBar();
+      });
+    };
+    const prevSrc = img.getAttribute('src') || '';
+    img.onload = paint;
+    if (prevSrc !== srcUrl) {
+      const ctx = cvs.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
+      img.src = srcUrl;
+    } else if (img.complete && img.naturalWidth > 0) {
+      paint();
+    }
+  }
+
+  function renderPhoneBoxesBar() {
+    const bar = document.getElementById('phoneBoxesBar');
+    const list = document.getElementById('phoneBoxesList');
+    const btn = document.getElementById('togglePhoneBoxesBtn');
+    if (!bar || !list || !btn) return;
+    if (!currentPreviewBoxes.length) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    btn.textContent = showPhoneBoxes ? 'Hide markings' : 'Show markings';
+    list.innerHTML = currentPreviewBoxes.map(b => {
+      const cls = b.severity === 'high' ? 'pill-red' : b.severity === 'medium' ? 'pill-amber' : 'pill-blue';
+      return '<span class="pill ' + cls + '">Zu bestätigen: ' + esc(b.label || 'Region') + '</span>';
+    }).join('');
+  }
+
+  function renderPhotoOutcomeCard(cfg) {
+    const el = document.getElementById('photoOutcomeCard');
+    if (!el) return;
+    if (!cfg) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    el.className = 'outcome-card ' + (cfg.kind || '');
+    const badgeCls = cfg.kind === 'retake' ? 'pill-red'
+      : cfg.kind === 'good' ? 'pill-green'
+      : cfg.kind === 'review' ? 'pill-amber'
+      : 'pill-slate';
+
+    let html = '<div class="outcome-head">'
+      + '<span class="outcome-title">' + esc(cfg.title || '') + '</span>'
+      + '<div class="row">'
+      + (cfg.elapsedText ? '<span class="pill pill-slate">' + esc(cfg.elapsedText) + '</span>' : '')
+      + (cfg.badge ? '<span class="pill ' + badgeCls + '">' + esc(cfg.badge) + '</span>' : '')
+      + '</div></div>'
+      + '<p class="outcome-text">' + esc(cfg.text || '') + '</p>';
+
+    if (cfg.hazards && cfg.hazards.length) {
+      html += '<div class="row mt-8">'
+        + cfg.hazards.map(h => '<span class="pill pill-red">' + esc(String(h).replace(/_/g, ' ')) + '</span>').join('')
+        + '</div>';
+    }
+
+    if (cfg.retakePhotoId) {
+      const isPrimaryRetake = cfg.kind === 'retake';
+      html += '<div class="row mt-10">'
+        + '<button class="btn ' + (isPrimaryRetake ? 'btn-danger' : 'btn-sm btn-secondary') + '" '
+        + 'style="' + (isPrimaryRetake ? 'width:100%;' : '') + '" '
+        + 'data-action="retake-photo" data-photo-id="' + esc(cfg.retakePhotoId) + '" data-label="' + esc(cfg.retakeLabel || 'photo') + '">'
+        + (isPrimaryRetake ? 'Retake This Photo / Foto wiederholen' : 'Retake This Photo')
+        + '</button></div>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  function setRetakeTarget(photoId, label) {
+    pendingSupersedesPhotoId = photoId || null;
+    const banner = document.getElementById('retakeTargetBanner');
+    const txt = document.getElementById('retakeTargetText');
+    if (banner && txt) {
+      if (pendingSupersedesPhotoId) {
+        txt.textContent = 'Retaking: ' + (label || pendingSupersedesPhotoId) + ' (replaces previous photo)';
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+  }
+
+  function findActivePhotoIdByFile(fileName) {
+    const actives = latestPhonePayload?.visit_meta?.active_photos || [];
+    const hit = actives.find(p => p.file === fileName);
+    return hit ? hit.photo_id : fileName;
+  }
+
+  async function handlePhotoSelected(file) {
+    if (!file) return;
+    const effSupersedes = pendingSupersedesPhotoId || null;
+    setRetakeTarget(null, '');
+
+    const takeBtn = document.getElementById('takePhotoBtn');
+    if (takeBtn) takeBtn.disabled = true;
+
+    let prepared;
+    try {
+      prepared = await preparePhotoForUpload(file);
+    } catch (err) {
+      if (takeBtn) takeBtn.disabled = false;
+      showToast(err.message || 'Could not read image.');
+      return;
+    }
+
+    showPreviewImage(prepared.dataUrl, []);
+    const qaNote = (prepared.clientQa?.warnings || []).length
+      ? ('Local pre-check: ' + prepared.clientQa.warnings.join(', ') + '. ')
+      : '';
+    renderPhotoOutcomeCard({
+      kind: '',
+      title: effSupersedes ? 'Uploading replacement photo...' : 'Uploading photo...',
+      badge: 'In flight',
+      text: qaNote + 'Running private photo check against checklist requirements.',
+    });
+
+    startStopwatch('Checking...');
+
+    const consentOn = Boolean(document.getElementById('consentToggle')?.checked);
+    const withTr = consentOn && Boolean(document.getElementById('withTranscriptToggle')?.checked);
+    const payload = {
+      session_id: phoneSessionId,
+      upload_id: 'up_' + Date.now() + '_' + Math.random().toString(16).slice(2, 8),
+      data_url: prepared.dataUrl,
+      supersedes_photo_id: effSupersedes,
+      client_quality: prepared.clientQa,
+      include_transcript_context: withTr,
+      check_stage: 'mid_visit',
+    };
+
+    try {
+      const res = await apiFetchJson('/api/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }, 28000);
+
+      const elapsedSec = stopStopwatch();
+      if (takeBtn) takeBtn.disabled = false;
+
+      latestPhonePayload = res;
+      lastUploadedPhotoId = res.photo_id || null;
+
+      const r = res.result || {};
+      const pt = (r.photo_triage || []).find(t => t.file === res.file) || {};
+      const boxes = validateBoundingBoxes(
+        (pt.bounding_boxes && pt.bounding_boxes.length) ? pt.bounding_boxes : (res.nudge?.bounding_boxes || [])
+      );
+      showPreviewImage(prepared.dataUrl, boxes);
+
+      const measuredLabel = res.nudge?.cache_hit
+        ? 'Cached · ' + elapsedSec.toFixed(1) + 's'
+        : elapsedSec.toFixed(1) + 's';
+      const catNice = formatCategory(pt.category || res.nudge?.category || 'site photo');
+      const activePid = res.photo_id || findActivePhotoIdByFile(res.file);
+
+      if (pt.category === 'other' || res.nudge?.status === 'cannot_tell') {
+        renderPhotoOutcomeCard({
+          kind: 'offline',
+          title: "Not checked / can't tell",
+          badge: 'Off-topic / Not Checked',
+          elapsedText: measuredLabel,
+          text: res.receipt || res.nudge?.silent_hint || "Photo does not show a meter cabinet, roof, or heating system. Retake a site target.",
+          retakePhotoId: activePid,
+          retakeLabel: 'site photo',
+        });
+        if (activePid) setRetakeTarget(activePid, 'off-topic photo');
+      } else if (pt.quality === 'not_checked' || res.mode !== 'gemini') {
+        renderPhotoOutcomeCard({
+          kind: 'offline',
+          title: 'Saved (not checked yet)',
+          badge: 'Offline / Not Checked',
+          elapsedText: measuredLabel,
+          text: res.receipt || res.nudge?.silent_hint || 'Photo saved in visit record; live check unavailable on this server.',
+          retakePhotoId: activePid,
+          retakeLabel: catNice,
+        });
+      } else if (pt.quality === 'retake_required') {
+        renderPhotoOutcomeCard({
+          kind: 'retake',
+          title: 'Private Retake Hint · ' + catNice,
+          badge: 'Retake Needed',
+          elapsedText: measuredLabel,
+          text: pt.retake_instruction || res.nudge?.silent_hint || 'Required detail is not readable. Step back or steady the camera and retake.',
+          hazards: pt.hazards || [],
+          retakePhotoId: activePid,
+          retakeLabel: catNice,
+        });
+        // M-0267 #3: auto-arm retake target so taking a plain second shot replaces this flagged photo cleanly!
+        if (activePid) setRetakeTarget(activePid, catNice);
+      } else if (pt.quality === 'minor_issue' || (pt.hazards && pt.hazards.some(h => h === 'closed_nar_cover' || h === 'closed_hak_cover'))) {
+        renderPhotoOutcomeCard({
+          kind: 'review',
+          title: 'For Electrician / Planner · ' + catNice,
+          badge: 'Zu bestätigen',
+          elapsedText: measuredLabel,
+          text: res.nudge?.silent_hint || res.receipt || 'Closed cover or partial detail noted. Do not open sealed electrical covers; routed for specialist review.',
+          hazards: pt.hazards || [],
+          retakePhotoId: activePid,
+          retakeLabel: catNice,
+        });
+      } else {
+        const quietReceipt = res.receipt || ('Checked: ' + catNice.toLowerCase());
+        renderPhotoOutcomeCard({
+          kind: 'good',
+          title: quietReceipt,
+          badge: 'Checked',
+          elapsedText: measuredLabel,
+          text: 'Filed under ' + slotLabelFor(pt.primary_slot_part_id) + (effSupersedes ? ' (previous photo replaced).' : '.'),
+          hazards: pt.hazards || [],
+          retakePhotoId: activePid,
+          retakeLabel: catNice,
+        });
+      }
+
+      applyPhonePayload(res);
+    } catch (err) {
+      const elapsedSec = stopStopwatch();
+      if (takeBtn) takeBtn.disabled = false;
+
+      const queue = getOfflineQueue();
+      queue.push(payload);
+      const savedOk = saveOfflineQueue(queue);
+      renderPhotoOutcomeCard({
+        kind: savedOk ? 'offline' : 'retake',
+        title: savedOk ? 'Offline Cellar Queue (Not Checked)' : 'Not Saved (Browser Storage Full / Blocked)',
+        badge: savedOk ? ('Queued #' + queue.length) : 'Retry Online',
+        elapsedText: elapsedSec.toFixed(1) + 's',
+        text: savedOk
+          ? 'Could not reach server (' + (err.message || 'network error') + '). Photo saved locally and will sync as one summary when signal returns.'
+          : 'Could not reach server and browser storage rejected saving this photo. Keep the photo in your camera roll and re-upload once online.',
+      });
+    }
+  }
+
+  function applyPhonePayload(data) {
+    if (!data) return;
+    const r = data.result || {};
+    const vm = data.visit_meta || {};
+    const activePhotos = vm.active_photos || [];
+    const supersededCnt = vm.superseded_photo_count || 0;
+    const heldOpen = r.held_open_count ?? 0;
+    const notCap = r.not_captured_yet_count ?? 0;
+    const hints = r.on_site_hints || [];
+
+    // Neutral visit counter
+    const counterEl = document.getElementById('phoneNeutralCounter');
+    const metaEl = document.getElementById('phoneCaptureMeta');
+    if (counterEl) {
+      counterEl.textContent = heldOpen + ' open / ' + notCap + ' not captured yet';
+    }
+    if (metaEl) {
+      metaEl.textContent = 'Session: ' + (data.session_id || phoneSessionId)
+        + ' · Rev ' + (data.revision ?? 0)
+        + ' · ' + activePhotos.length + ' active photo' + (activePhotos.length === 1 ? '' : 's')
+        + (supersededCnt ? (' · ' + supersededCnt + ' retake' + (supersededCnt === 1 ? '' : 's') + ' replaced') : '');
+    }
+
+    const lockEl = document.getElementById('lockScreenPreviewPill');
+    if (lockEl) {
+      lockEl.textContent = 'Lock screen: ' + (r.lock_screen_preview || 'No items to check');
+      lockEl.className = 'pill ' + (hints.length ? 'pill-amber' : 'pill-slate');
+    }
+
+    // Active Private Hints
+    const hintCntPill = document.getElementById('hintCountPill');
+    if (hintCntPill) {
+      hintCntPill.textContent = hints.length + ' active';
+      hintCntPill.className = 'pill ' + (hints.length ? 'pill-red' : 'pill-slate');
+    }
+
+    const hintsBox = document.getElementById('phoneHintsList');
+    if (hintsBox) {
+      if (!hints.length) {
+        hintsBox.innerHTML = '<div class="small">Quiet: no immediate on-site check flagged ('
+          + esc(heldOpen) + ' open / ' + esc(notCap) + ' not captured yet).</div>';
+      } else {
+        hintsBox.innerHTML = hints.map(h => {
+          const isBlocker = h.tier === 'blocker_vibrate' || h.priority === 'high';
+          const photoRef = (h.evidence_refs || []).find(ev => ev.type === 'photo' && ev.file);
+          const retakePid = photoRef ? findActivePhotoIdByFile(photoRef.file) : '';
+          const tierLabel = h.tier === 'blocker_vibrate' ? 'Blocker' : 'Check Now';
+          const evChips = (h.evidence_refs || []).map(ev => {
+            if (!ev || typeof ev !== 'object') return '';
+            if (ev.type === 'transcript' && ev.quote) {
+              return '<span class="ev-chip">Quote: &ldquo;' + esc(ev.quote) + '&rdquo;</span>';
+            }
+            if (ev.type === 'photo' && ev.file) {
+              return '<button type="button" class="ev-chip clickable" data-action="open-lightbox" data-file="' + esc(ev.file) + '">Photo: ' + esc(shortPhotoName(ev.file)) + '</button>';
+            }
+            return '';
+          }).filter(Boolean).join('');
+          return '<div class="hint-item ' + (isBlocker ? 'high' : '') + '">'
+            + '<div class="row-between">'
+            + '<span class="pill ' + (isBlocker ? 'pill-red' : 'pill-amber') + '">' + esc(tierLabel) + ' · ' + esc(String(h.type || 'check').replace(/_/g, ' ')) + '</span>'
+            + '<button class="btn btn-xs btn-secondary" data-action="dismiss-hint" data-hint-key="' + esc(h.hint_key || h.silent_text || '') + '" data-ev-sig="' + esc(h.evidence_sig || '') + '">Dismiss</button>'
+            + '</div>'
+            + '<div class="hint-body">' + esc(h.silent_text || '') + '</div>'
+            + '<div class="hint-why">' + esc(h.why_it_matters || '') + '</div>'
+            + (evChips ? '<div class="row mt-8">' + evChips + '</div>' : '')
+            + (h.type === 'retake_photo' && retakePid
+              ? '<div class="mt-8"><button class="btn btn-xs btn-danger" data-action="retake-photo" data-photo-id="' + esc(retakePid) + '" data-label="' + esc(shortPhotoName(photoRef.file)) + '">Retake This Photo</button></div>'
+              : '')
+            + '</div>';
+        }).join('');
+      }
+    }
+
+    // Active Captured Photos list ("Dateien" style)
+    const photosCard = document.getElementById('capturedPhotosCard');
+    const photoList = document.getElementById('phonePhotoList');
+    const photoCntPill = document.getElementById('capturedCountPill');
+    const triagesByFile = {};
+    for (const pt of (r.photo_triage || [])) {
+      if (pt && pt.file) triagesByFile[pt.file] = pt;
+    }
+
+    if (photosCard && photoList && photoCntPill) {
+      if (!activePhotos.length) {
+        photosCard.style.display = 'none';
+      } else {
+        photosCard.style.display = 'block';
+        photoCntPill.textContent = activePhotos.length + ' active';
+        photoList.innerHTML = activePhotos.slice().reverse().map(rec => {
+          const pt = triagesByFile[rec.file] || rec.triage || {};
+          const boxes = validateBoundingBoxes(pt.bounding_boxes);
+          const q = pt.quality || rec.triage_status || 'not_checked';
+          const qPill = pt.category === 'other'
+            ? '<span class="pill pill-slate">Can\'t tell</span>'
+            : q === 'retake_required'
+            ? '<span class="pill pill-red">Retake</span>'
+            : q === 'good'
+            ? '<span class="pill pill-green">Checked</span>'
+            : q === 'minor_issue'
+            ? '<span class="pill pill-amber">For Electrician</span>'
+            : '<span class="pill pill-slate">Not checked</span>';
+          return '<div class="photo-list-row">'
+            + '<img class="photo-list-thumb" src="/photos/' + encodeURIComponent(rec.file) + '" alt="' + esc(rec.file) + '" data-action="preview-visit-photo" data-file="' + esc(rec.file) + '" />'
+            + '<div class="photo-list-meta">'
+            + '<div class="photo-list-name">' + esc(formatCategory(pt.category || 'Site photo')) + ' · ' + esc(slotLabelFor(pt.primary_slot_part_id)) + '</div>'
+            + '<div class="photo-list-sub">' + qPill
+            + (boxes.length ? '<span class="pill pill-blue">' + boxes.length + ' marked</span>' : '')
+            + '<span>' + esc(shortPhotoName(rec.file)) + '</span></div>'
+            + '</div>'
+            + '<button class="btn btn-xs btn-secondary" data-action="retake-photo" data-photo-id="' + esc(rec.photo_id) + '" data-label="' + esc(formatCategory(pt.category || rec.file)) + '">Retake</button>'
+            + '</div>';
+        }).join('');
+      }
+    }
+  }
+
+  async function runPhoneStageCheck(stage, extraPhotoFile = null) {
+    const btn = stage === 'departure' ? document.getElementById('checkDepartureBtn') : document.getElementById('checkNowBtn');
+    const origTxt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+    startStopwatch(stage === 'departure' ? 'Departure check...' : 'Checking visit...');
+
+    const body = {
+      session_id: phoneSessionId,
+      mode: hasLiveGemini ? 'gemini' : 'catalog',
+      check_stage: stage,
+    };
+    if (extraPhotoFile) body.photos = [extraPhotoFile];
+
+    try {
+      const res = await apiFetchJson('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }, 35000);
+      const sec = stopStopwatch();
+      latestPhonePayload = res;
+      applyPhonePayload(res);
+
+      if (extraPhotoFile) {
+        const pt = (res.result?.photo_triage || []).find(t => t.file === extraPhotoFile) || {};
+        const boxes = validateBoundingBoxes(pt.bounding_boxes);
+        showPreviewImage('/photos/' + encodeURIComponent(extraPhotoFile), boxes);
+        const activePid = findActivePhotoIdByFile(extraPhotoFile);
+        renderPhotoOutcomeCard({
+          kind: pt.quality === 'retake_required' ? 'retake' : pt.quality === 'minor_issue' ? 'review' : 'good',
+          title: pt.quality === 'retake_required'
+            ? ('Private Retake Hint · ' + formatCategory(pt.category))
+            : ('Checked: ' + formatCategory(pt.category).toLowerCase()),
+          badge: hasLiveGemini ? 'Live Gemini 4' : 'Offline Catalog',
+          elapsedText: sec.toFixed(1) + 's',
+          text: pt.retake_instruction || pt.one_line_reason || ('Filed under ' + slotLabelFor(pt.primary_slot_part_id) + '.'),
+          hazards: pt.hazards || [],
+          retakePhotoId: activePid,
+          retakeLabel: formatCategory(pt.category),
+        });
+      } else {
+        const hc = (res.result?.on_site_hints || []).length;
+        const ho = res.result?.held_open_count ?? 0;
+        const nc = res.result?.not_captured_yet_count ?? 0;
+        showToast(
+          (stage === 'departure' ? 'Before-leaving check: ' : 'Mid-visit check: ')
+          + (hc ? (hc + ' hint(s), ') : '') + ho + ' open / ' + nc + ' not captured (' + sec.toFixed(1) + 's)'
+        );
+      }
+    } catch (err) {
+      stopStopwatch();
+      showToast('Check failed: ' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+    }
+  }
+
+  async function dismissPhoneHint(hintKey, evSig) {
+    try {
+      const res = await apiFetchJson('/api/dismiss-hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: phoneSessionId,
+          hint_key: hintKey,
+          evidence_sig: evSig,
+        }),
+      });
+      if (latestPhonePayload && res.result) {
+        latestPhonePayload.result = res.result;
+        latestPhonePayload.revision = res.revision ?? latestPhonePayload.revision;
+        applyPhonePayload(latestPhonePayload);
+      }
+      showToast('Hint dismissed');
+    } catch (err) {
+      showToast('Dismiss failed: ' + err.message);
+    }
+  }
+
+  async function resetPhoneVisit() {
+    try {
+      await apiFetchJson('/api/reset-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: phoneSessionId }),
+      });
+      latestPhonePayload = null;
+      lastUploadedPhotoId = null;
+      setRetakeTarget(null, '');
+      currentPreviewBoxes = [];
+      stopStopwatch();
+
+      const stage = document.getElementById('phonePhotoStage');
+      const empty = document.getElementById('phoneStageEmpty');
+      const wrap = document.getElementById('phoneCanvasWrap');
+      const img = document.getElementById('phonePreviewImg');
+      if (stage) stage.classList.remove('has-image');
+      if (empty) empty.style.display = 'block';
+      if (wrap) wrap.style.display = 'none';
+      if (img) img.removeAttribute('src');
+
+      renderPhoneBoxesBar();
+      renderPhotoOutcomeCard(null);
+      document.getElementById('capturedPhotosCard').style.display = 'none';
+      document.getElementById('phoneNeutralCounter').textContent = '0 open / waiting for first photo';
+      document.getElementById('phoneCaptureMeta').textContent = 'Session: ' + phoneSessionId + ' · 0 photos captured';
+      document.getElementById('lockScreenPreviewPill').textContent = 'Lock screen: No items to check';
+      document.getElementById('lockScreenPreviewPill').className = 'pill pill-slate';
+      document.getElementById('hintCountPill').textContent = '0 active';
+      document.getElementById('hintCountPill').className = 'pill pill-slate';
+      document.getElementById('phoneHintsList').innerHTML = '<div class="small">Visit reset. Snap a photo to begin a fresh site check.</div>';
+      lastPlannerRevision = null;
+      showToast('Visit reset cleanly');
+    } catch (err) {
+      showToast('Reset failed: ' + err.message);
+    }
+  }
+
+  async function syncConsentState() {
+    const consent = Boolean(document.getElementById('consentToggle')?.checked);
+    const voiceSec = document.getElementById('voiceSection');
+    const modePill = document.getElementById('phoneModePill');
+    if (voiceSec) voiceSec.style.display = consent ? 'block' : 'none';
+    if (modePill) {
+      modePill.textContent = consent ? 'Audio Consent ON' : 'Photo-Only Mode';
+      modePill.className = 'pill ' + (consent ? 'pill-amber' : 'pill-blue');
+    }
+    try {
+      await apiFetchJson('/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: phoneSessionId, consent, ai_disclosed: true }),
+      });
+    } catch (err) {
+      showToast('Consent sync failed: ' + err.message);
+    }
+  }
+
+  async function sendVoiceNote() {
+    const consent = Boolean(document.getElementById('consentToggle')?.checked);
+    if (!consent) {
+      showToast('Enable audio consent first (Photo-only mode active).');
+      return;
+    }
+    const inp = document.getElementById('voiceNoteInput');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    inp.value = '';
+    const seg = { speaker: 'Speaker 2', text };
+    try {
+      let res;
+      try {
+        res = await apiFetchJson('/api/refine', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: phoneSessionId, append_segment: seg, check_stage: 'mid_visit' }),
+        }, 30000);
+      } catch (err) {
+        if (err.status !== 404) throw err;
+        res = await apiFetchJson('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: phoneSessionId,
+            mode: hasLiveGemini ? 'gemini' : 'catalog',
+            transcript: { meetingName: 'Live Site Visit', segments: [seg] },
+            check_stage: 'mid_visit',
+          }),
+        }, 30000);
+      }
+      latestPhonePayload = res;
+      applyPhonePayload(res);
+      showToast('Note added to visit record');
+    } catch (err) {
+      showToast('Could not add note: ' + err.message);
+    }
+  }
+
+  async function sendPastedNote() {
+    const inp = document.getElementById('pasteTranscriptInput');
+    const btn = document.getElementById('sendPastedNoteBtn');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    const orig = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking quote against photos...'; }
+    const seg = { speaker: 'Speaker 2', text };
+    try {
+      let res;
+      try {
+        res = await apiFetchJson('/api/refine', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: phoneSessionId, append_segment: seg, check_stage: 'mid_visit' }),
+        }, 30000);
+      } catch (err) {
+        if (err.status !== 404) throw err;
+        res = await apiFetchJson('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: phoneSessionId,
+            mode: hasLiveGemini ? 'gemini' : 'catalog',
+            transcript: { meetingName: 'Live Site Visit', segments: [seg] },
+            check_stage: 'mid_visit',
+          }),
+        }, 30000);
+      }
+      inp.value = '';
+      latestPhonePayload = res;
+      applyPhonePayload(res);
+      const hc = (res.result?.on_site_hints || []).length;
+      showToast(hc ? (hc + ' check(s) surfaced from pasted quote') : 'Pasted quote checked against visit');
+    } catch (err) {
+      showToast('Could not check pasted quote: ' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = orig; }
+    }
+  }
+
+  async function uploadVoiceWav(file) {
+    const consent = Boolean(document.getElementById('consentToggle')?.checked);
+    if (!consent) {
+      showToast('Audio consent is OFF (Photo-only mode).');
+      return;
+    }
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await apiFetchJson('/api/voice-note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: phoneSessionId, consent: true, audio_base64: reader.result }),
+        }, 30000);
+        if (res.asr?.text) {
+          if (res.result) {
+            latestPhonePayload = {
+              ...(latestPhonePayload || {}),
+              session_id: phoneSessionId,
+              revision: res.revision,
+              result: res.result,
+            };
+            applyPhonePayload(latestPhonePayload);
+          }
+          showToast('Transcribed: ' + res.asr.text.slice(0, 60));
+        } else {
+          showToast('Gradium ASR: ' + (res.asr?.error || 'No speech returned.'));
+        }
+      } catch (err) {
+        showToast('Voice upload failed: ' + err.message);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function buildPlannerUrl() {
+    const tok = latestPhonePayload?.visit_meta?.access_token
+      || currentPlannerData?.visit_meta?.access_token
+      || plannerToken
+      || '';
+    const sid = (activeView === 'planner' ? plannerSessionId : phoneSessionId) || 'live_hud';
+    const base = window.location.origin + window.location.pathname;
+    return base + '?view=planner&session=' + encodeURIComponent(sid) + (tok ? ('&token=' + encodeURIComponent(tok)) : '');
+  }
+
+  async function copyPlannerLink() {
+    const url = buildPlannerUrl();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        showToast('Copied 2nd-Screen Planner Link');
+        return;
+      }
+    } catch {
+      // fall through to prompt
+    }
+    window.prompt('Open this URL on the 2nd Planner screen:', url);
+  }
+
+  // =========================================================================
+  // PLANNER VIEW: 3s REVISION POLLING, EVIDENCE TRAIL, INLINE EDITOR, LIGHTBOX
+  // =========================================================================
+  function stopPlannerPoll() {
+    plannerPolling = false;
+    if (plannerPollTimer) {
+      clearInterval(plannerPollTimer);
+      plannerPollTimer = null;
+    }
+    const pill = document.getElementById('plannerSyncPill');
+    if (pill) pill.style.display = 'none';
+  }
+
+  function showPlannerNotice(kind, title, text) {
+    const card = document.getElementById('plannerNoticeCard');
+    if (!card) return;
+    if (!title) {
+      card.style.display = 'none';
+      return;
+    }
+    const bg = kind === 'error' ? 'var(--red-tint)' : 'var(--blue-tint)';
+    const bd = kind === 'error' ? 'var(--red-border)' : 'var(--blue-border)';
+    const ink = kind === 'error' ? 'var(--red-ink)' : 'var(--blue-active)';
+    card.style.display = 'block';
+    card.style.background = bg;
+    card.style.borderColor = bd;
+    card.innerHTML = '<div style="font-size:14.5px; font-weight:700; color:' + ink + ';">' + esc(title) + '</div>'
+      + '<div class="small mt-8" style="color:var(--ink-2);">' + esc(text) + '</div>';
+  }
+
+  function setPlannerContentVisible(visible) {
+    const ids = ['evidenceTrailCard', 'plannerSummaryCard', 'plannerWorkspaceGrid'];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = visible ? (id === 'plannerWorkspaceGrid' ? 'grid' : 'block') : 'none';
+    }
+  }
+
+  async function fetchPlannerLiveSessionOnce(sessionId) {
+    const tokQs = plannerToken ? ('&token=' + encodeURIComponent(plannerToken)) : '';
+    const syncText = document.getElementById('plannerSyncText');
+    try {
+      const data = await apiFetchJson('/api/session?id=' + encodeURIComponent(sessionId) + tokQs, {}, 12000);
+      if (!data.result) {
+        setPlannerContentVisible(false);
+        showPlannerNotice('info', 'Connected to live visit (' + sessionId + ')', 'Waiting for the first site photo or check from Phone Capture. Polling every 3s.');
+        return;
+      }
+      showPlannerNotice('', '', '');
+      setPlannerContentVisible(true);
+      if (syncText) syncText.textContent = 'Live sync · 3s · Rev ' + (data.revision ?? 0);
+      if (plannerSessionId === data.session_id && data.revision === lastPlannerRevision) {
+        return;
+      }
+      plannerSessionId = data.session_id;
+      lastPlannerRevision = data.revision ?? 0;
+      renderPlanner(data);
+    } catch (err) {
+      if (err.status === 404) {
+        setPlannerContentVisible(false);
+        showPlannerNotice(
+          'info',
+          'Waiting for phone visit (' + sessionId + ')',
+          'No active session found yet. Take a site photo in Phone Capture (or select a saved visit above). Auto-polling every 3s.'
+        );
+      } else if (err.status === 403) {
+        stopPlannerPoll();
+        setPlannerContentVisible(false);
+        showPlannerNotice('error', 'Access token required or invalid', 'Copy a fresh 2nd-Screen Planner Link from the Phone Capture screen to reconnect.');
+      } else {
+        if (syncText) syncText.textContent = 'Sync retrying...';
+      }
+    }
+  }
+
+  async function startPlannerLivePolling(sessionId = 'live_hud') {
+    stopPlannerPoll();
+    plannerSessionId = sessionId;
+    plannerPolling = true;
+    const pill = document.getElementById('plannerSyncPill');
+    if (pill) pill.style.display = 'inline-flex';
+    await fetchPlannerLiveSessionOnce(sessionId);
+    plannerPollTimer = setInterval(() => {
+      if (activeView === 'planner' && plannerPolling) {
+        fetchPlannerLiveSessionOnce(plannerSessionId);
+      }
+    }, PLANNER_POLL_MS);
+  }
+
+  async function loadSelectedPlannerVisit() {
+    const sel = document.getElementById('plannerVisitSelect');
+    const val = sel ? sel.value : '';
+    if (!val) return;
+    if (val.startsWith('__live__:')) {
+      const sid = val.slice('__live__:'.length) || 'live_hud';
+      lastPlannerRevision = null;
+      await startPlannerLivePolling(sid);
+      return;
+    }
+    stopPlannerPoll();
+    showPlannerNotice('info', 'Loading visit ' + val + '...', 'Running analysis pipeline.');
+    try {
+      const data = await apiFetchJson('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visit_id: val,
+          session_id: 'wb_' + val,
+          mode: hasLiveGemini ? 'gemini' : 'catalog',
+          check_stage: 'departure',
+        }),
+      }, 45000);
+      showPlannerNotice('', '', '');
+      setPlannerContentVisible(true);
+      plannerSessionId = data.session_id;
+      lastPlannerRevision = data.revision ?? 0;
+      renderPlanner(data);
+    } catch (err) {
+      showPlannerNotice('error', 'Failed to load visit', err.message || 'Server error');
+    }
+  }
+
+  async function reanalyzePlannerVisit() {
+    if (!plannerSessionId) return;
+    const btn = document.getElementById('plannerReanalyzeBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Re-Analysing...'; }
+    try {
+      const data = await apiFetchJson('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: plannerSessionId,
+          mode: hasLiveGemini ? 'gemini' : 'catalog',
+          check_stage: 'departure',
+        }),
+      }, 45000);
+      lastPlannerRevision = data.revision ?? 0;
+      showPlannerNotice('', '', '');
+      setPlannerContentVisible(true);
+      renderPlanner(data);
+      showToast('Re-analysis complete (planner overrides preserved)');
+    } catch (err) {
+      showToast('Re-analyse failed: ' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Re-Analyse'; }
+    }
+  }
+
+  async function exportH360OfferJson() {
+    if (!plannerSessionId) {
+      showToast('Open or capture a visit first.');
+      return;
+    }
+    const btn = document.getElementById('plannerExportBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Exporting...'; }
+    try {
+      const data = await apiFetchJson('/api/export-reonic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: plannerSessionId }),
+      });
+      const doc = data.export || data;
+      const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = plannerSessionId.replace(/[^a-zA-Z0-9_-]/g, '_') + '_h360Offer.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Exported ' + a.download);
+    } catch (err) {
+      showToast('Export failed: ' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Export h360Offer JSON'; }
+    }
+  }
+
+  function renderPlanner(data) {
+    currentPlannerData = data;
+    const r = data.result || {};
+    const vm = data.visit_meta || {};
+
+    // 1. 4-Step Evidence Trail Card
+    const nPhotos = (data.photos || []).length;
+    const nSuperseded = vm.superseded_photo_count || 0;
+    const itemsList = Object.values(r.items || {});
+    const nCited = itemsList.filter(it => it.status === 'filled' && (it.evidence || []).length > 0).length;
+    const nFilled = itemsList.filter(it => it.status === 'filled').length;
+    const nOverrides = vm.override_count || 0;
+
+    const trailRev = document.getElementById('trailRevPill');
+    const trailConsent = document.getElementById('trailConsentPill');
+    if (trailRev) trailRev.textContent = 'Rev ' + (data.revision ?? 0);
+    if (trailConsent) {
+      trailConsent.textContent = vm.consent_audio ? 'Audio consent ON' : 'Photo-only mode';
+      trailConsent.className = 'pill ' + (vm.consent_audio ? 'pill-amber' : 'pill-slate');
+    }
+
+    const trailGrid = document.getElementById('trailStepsGrid');
+    if (trailGrid) {
+      const steps = [
+        {
+          num: 'Step 1',
+          label: 'Photo taken',
+          val: nPhotos + ' active photo' + (nPhotos === 1 ? '' : 's') + ' on record',
+          cls: nPhotos > 0 ? 'done' : '',
+        },
+        {
+          num: 'Step 2',
+          label: 'Retake fixed',
+          val: nSuperseded > 0
+            ? (nSuperseded + ' prior photo' + (nSuperseded === 1 ? '' : 's') + ' replaced')
+            : '0 retakes superseded yet',
+          cls: nSuperseded > 0 ? 'verified' : '',
+        },
+        {
+          num: 'Step 3',
+          label: 'Cited in checklist',
+          val: nCited + ' cited / ' + nFilled + ' filled items',
+          cls: nCited > 0 ? 'done' : '',
+        },
+        {
+          num: 'Step 4',
+          label: 'Planner confirmed',
+          val: nOverrides > 0
+            ? (nOverrides + ' override' + (nOverrides === 1 ? '' : 's') + ' locked')
+            : 'No planner edits yet',
+          cls: nOverrides > 0 ? 'verified' : '',
+        },
+      ];
+      trailGrid.innerHTML = steps.map(st =>
+        '<div class="trail-step ' + st.cls + '">'
+        + '<div class="trail-num">' + esc(st.num) + '</div>'
+        + '<div class="trail-label">' + esc(st.label) + '</div>'
+        + '<div class="trail-val">' + esc(st.val) + '</div>'
+        + '</div>'
+      ).join('');
+    }
+
+    // 2. Neutral Handoff & 5-Zone Summary Strip
+    const blocked = r.handoff_status === 'blocked_resolve_first';
+    const sumTitle = document.getElementById('plannerSummaryTitle');
+    const sumSub = document.getElementById('plannerSummarySub');
+    const sumPills = document.getElementById('plannerSummaryPills');
+    const heldOpen = r.held_open_count ?? 0;
+    const notCap = r.not_captured_yet_count ?? 0;
+    const unv = r.unverified_item_count ?? 0;
+
+    if (sumTitle) {
+      sumTitle.textContent = blocked
+        ? 'Resolve Critical Flags Before Quote'
+        : 'Planner Review (No Blocking Flags)';
+      sumTitle.style.color = blocked ? 'var(--red-ink)' : 'var(--ink)';
+    }
+    if (sumSub) {
+      sumSub.textContent = (r.flags || []).length + ' flags (' + (r.blocking_flag_count || 0) + ' blocking) · '
+        + heldOpen + ' open / ' + notCap + ' not captured yet · ' + unv + ' unverified items';
+    }
+    if (sumPills) {
+      const cc = String(r.risk_score?.cost_class || 'none').toUpperCase();
+      sumPills.innerHTML = '<span class="pill ' + (blocked ? 'pill-red' : 'pill-blue') + '">'
+        + (blocked ? 'Action Required' : 'Open for Planner') + '</span>'
+        + (cc !== 'NONE'
+          ? '<span class="pill ' + (cc === 'HIGH' ? 'pill-red' : 'pill-amber') + '">' + esc(cc) + ' impact class</span>'
+          : '<span class="pill pill-slate">' + esc(unv) + ' unverified</span>');
+    }
+
+    const zones = r.spatial_zones || {};
+    const zoneBar = document.getElementById('plannerZoneBar');
+    if (zoneBar) {
+      let zHtml = '<button class="zone-chip ' + (!activeZoneFilter ? 'selected' : '') + '" data-action="filter-zone" data-zone="">All Zones</button>';
+      for (const [zk, zv] of Object.entries(zones)) {
+        const dotCls = zv.status === 'red' ? 'z-red'
+          : zv.status === 'amber' ? 'z-amber'
+          : zv.status === 'inspected' ? 'z-inspected'
+          : 'z-uninspected';
+        zHtml += '<button class="zone-chip ' + (activeZoneFilter === zk ? 'selected' : '') + '" data-action="filter-zone" data-zone="' + esc(zk) + '">'
+          + '<span class="z-dot ' + dotCls + '"></span>'
+          + '<span>' + esc(zv.label || zk) + '</span>'
+          + '<span class="small">(' + (zv.flags || []).length + ')</span>'
+          + '</button>';
+      }
+      zoneBar.innerHTML = zHtml;
+    }
+
+    renderChecklistEditor(r);
+    renderPlannerFlags(r);
+    renderPlannerPhotos(r);
+    refreshCorrectionsAndAnalytics();
+  }
+
+  function renderChecklistEditor(r) {
+    const container = document.getElementById('checklistContainer');
+    const countPill = document.getElementById('checklistCountPill');
+    if (!container) return;
+
+    const order = { conflict: 0, needs_human: 1, filled: 2, unknown: 3, signature_human_only: 4 };
+    const q = checklistQuery.trim().toLowerCase();
+    let items = Object.values(r.items || {});
+    items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+    items = items.filter(it => {
+      if (checklistFilter === 'attention' && it.status !== 'conflict' && it.status !== 'needs_human') return false;
+      if (checklistFilter === 'filled' && it.status !== 'filled') return false;
+      if (checklistFilter === 'unknown' && it.status !== 'unknown') return false;
+      if (q) {
+        const spec = schemaByItemId[it.item_id] || {};
+        const hay = [it.title, it.value, it.note, spec.blockName, spec.segmentName].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (countPill) countPill.textContent = items.length + ' shown';
+    if (!items.length) {
+      container.innerHTML = '<div class="small" style="padding:14px 0;">No checklist items match this filter.</div>';
+      return;
+    }
+
+    container.innerHTML = items.map(it => {
+      const spec = schemaByItemId[it.item_id] || { type: it.type, options: [], blockName: '', segmentName: '' };
+      const statusCls = it.status === 'conflict' ? 'pill-red'
+        : it.status === 'needs_human' ? 'pill-amber'
+        : it.status === 'filled' ? 'pill-green'
+        : it.status === 'signature_human_only' ? 'pill-blue'
+        : 'pill-slate';
+      const valStr = Array.isArray(it.value)
+        ? (it.value.length ? it.value.join(', ') : '(none selected)')
+        : (it.value != null && it.value !== '' ? String(it.value) : 'unknown (abstained)');
+
+      const evHtml = (it.evidence || []).map(ev => {
+        if (ev.type === 'photo' && ev.file) {
+          const hasBox = Array.isArray(ev.box_2d) && ev.box_2d.length === 4;
+          const boxAttr = hasBox ? esc(JSON.stringify(ev.box_2d)) : '';
+          return '<button type="button" class="ev-chip clickable" data-action="open-lightbox" '
+            + 'data-file="' + esc(ev.file) + '" data-box="' + boxAttr + '" data-box-label="' + esc(ev.label || it.title) + '">'
+            + 'Photo: ' + esc(shortPhotoName(ev.file)) + (hasBox ? ' [box]' : '')
+            + '</button>';
+        }
+        if (ev.type === 'transcript') {
+          const ts = ev.timeSeconds != null ? (ev.timeSeconds + 's') : 'untimed';
+          const spk = ev.speaker ? (ev.speaker + ', ') : '';
+          const fullQ = String(ev.quote || '');
+          const shortQ = fullQ.length > 72 ? (fullQ.slice(0, 72) + '...') : fullQ;
+          return '<button type="button" class="ev-chip clickable" data-action="inspect-quote" '
+            + 'data-quote="' + esc(fullQ) + '" data-meta="' + esc(spk + ts) + '" title="' + esc(fullQ) + '">'
+            + 'Quote (' + esc(ts) + '): "' + esc(shortQ) + '"</button>';
+        }
+        if (ev.type === 'user_edit') {
+          return '<span class="ev-chip" style="background:var(--green-tint); border-color:var(--green-border); color:var(--green-ink);">Planner confirmed</span>';
+        }
+        return '<span class="ev-chip">' + esc(ev.note || ev.type || 'Evidence') + '</span>';
+      }).join('');
+
+      // Schema-typed inline editor for every non-Signature item
+      let editorHtml = '';
+      if (it.type !== 'Signature') {
+        const safeDomId = 'ed_' + String(it.item_id).replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (it.type === 'Radio' && spec.options && spec.options.length) {
+          const curStr = it.value != null ? String(it.value) : '';
+          const optsHtml = '<option value="">-- Select option --</option>'
+            + spec.options.map(op =>
+              '<option value="' + esc(op) + '"' + (curStr === op ? ' selected' : '') + '>' + esc(op) + '</option>'
+            ).join('');
+          editorHtml = '<div class="editor-bar">'
+            + '<select id="' + safeDomId + '" style="flex:1; min-width:170px;">' + optsHtml + '</select>'
+            + '<button class="btn btn-xs btn-primary" data-action="save-override" data-item-id="' + esc(it.item_id) + '" data-input-id="' + safeDomId + '" data-item-type="Radio">Save Override</button>'
+            + '</div>';
+        } else if (it.type === 'Checkbox' && spec.options && spec.options.length) {
+          const curSet = new Set(Array.isArray(it.value) ? it.value.map(String) : []);
+          const cbs = spec.options.map((op, idx) =>
+            '<label class="cb-opt"><input type="checkbox" name="' + safeDomId + '" value="' + esc(op) + '"'
+            + (curSet.has(op) ? ' checked' : '') + ' /><span>' + esc(op) + '</span></label>'
+          ).join('');
+          editorHtml = '<div class="editor-bar">'
+            + '<div class="checkbox-opts" id="' + safeDomId + '">' + cbs + '</div>'
+            + '<button class="btn btn-xs btn-primary" data-action="save-override" data-item-id="' + esc(it.item_id) + '" data-input-id="' + safeDomId + '" data-item-type="Checkbox">Save Override</button>'
+            + '</div>';
+        } else {
+          const curTxt = Array.isArray(it.value) ? it.value.join(', ') : (it.value ?? '');
+          editorHtml = '<div class="editor-bar">'
+            + '<input id="' + safeDomId + '" type="text" value="' + esc(curTxt) + '" placeholder="Enter confirmed value..." style="flex:1; min-width:170px;" />'
+            + '<button class="btn btn-xs btn-primary" data-action="save-override" data-item-id="' + esc(it.item_id) + '" data-input-id="' + safeDomId + '" data-item-type="' + esc(it.type) + '">Save Override</button>'
+            + '</div>';
+        }
+      }
+
+      const crumb = [spec.blockName, spec.segmentName].filter(Boolean).join(' > ');
+      return '<div class="check-row">'
+        + (crumb ? '<div class="check-crumb">' + esc(crumb) + '</div>' : '')
+        + '<div class="row-between">'
+        + '<span class="check-title">' + esc(it.title) + '</span>'
+        + '<span class="pill ' + statusCls + '">' + esc(String(it.status || '').replace(/_/g, ' ')) + '</span>'
+        + '</div>'
+        + '<div class="check-val">Value: <strong>' + esc(valStr) + '</strong></div>'
+        + (it.note ? '<div class="small mt-8">' + esc(it.note) + '</div>' : '')
+        + (evHtml ? '<div>' + evHtml + '</div>' : '')
+        + editorHtml
+        + '</div>';
+    }).join('');
+  }
+
+  async function saveChecklistOverride(itemId, inputId, itemType, btnEl) {
+    if (!plannerSessionId) return;
+    let newVal;
+    if (itemType === 'Checkbox') {
+      const boxWrap = document.getElementById(inputId);
+      if (boxWrap && boxWrap.tagName !== 'INPUT') {
+        newVal = Array.from(boxWrap.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      } else if (boxWrap) {
+        newVal = String(boxWrap.value || '').split(',').map(s => s.trim()).filter(Boolean);
+      } else {
+        return;
+      }
+    } else {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      newVal = el.value;
+      if (itemType === 'Radio' && !newVal) {
+        showToast('Select an option before saving.');
+        return;
+      }
+    }
+
+    const origTxt = btnEl ? btnEl.textContent : 'Save Override';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Saving...'; }
+
+    try {
+      const data = await apiFetchJson('/api/refine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: plannerSessionId,
+          overrides: {
+            [itemId]: {
+              status: 'filled',
+              value: newVal,
+              note: 'Confirmed/edited by planner in workbench.',
+            },
+          },
+          check_stage: 'departure',
+        }),
+      }, 30000);
+      lastPlannerRevision = data.revision ?? lastPlannerRevision;
+      renderPlanner(data);
+      showToast('Override saved (survives Re-Analyse)');
+    } catch (err) {
+      showToast('Save override failed: ' + err.message);
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+    }
+  }
+
+  function renderPlannerFlags(r) {
+    const box = document.getElementById('plannerFlagsList');
+    const pill = document.getElementById('plannerFlagCountPill');
+    if (!box) return;
+
+    const zones = r.spatial_zones || {};
+    const allowedCodes = activeZoneFilter && zones[activeZoneFilter]
+      ? new Set(zones[activeZoneFilter].flags || [])
+      : null;
+    const shown = allowedCodes
+      ? (r.flags || []).filter(f => allowedCodes.has(f.code))
+      : (r.flags || []);
+
+    if (pill) {
+      pill.textContent = shown.length + ' flag' + (shown.length === 1 ? '' : 's');
+      pill.className = 'pill ' + (shown.some(f => f.severity === 'high') ? 'pill-red' : shown.length ? 'pill-amber' : 'pill-slate');
+    }
+
+    if (!shown.length) {
+      box.innerHTML = '<div class="small">No flags in this zone.</div>';
+      return;
+    }
+
+    box.innerHTML = shown.map((f, idx) => {
+      const disp = String(f.disposition || 'unresolved').replace(/_/g, ' ');
+      const sevCls = f.severity === 'high' ? 'pill-red' : f.severity === 'medium' ? 'pill-amber' : 'pill-slate';
+      const evHtml = (f.evidence || []).map(ev => {
+        if (ev.type === 'photo' && ev.file) {
+          const hasBox = Array.isArray(ev.box_2d) && ev.box_2d.length === 4;
+          return '<button type="button" class="ev-chip clickable" data-action="open-lightbox" '
+            + 'data-file="' + esc(ev.file) + '" data-box="' + (hasBox ? esc(JSON.stringify(ev.box_2d)) : '') + '" data-box-label="' + esc(f.code || 'Flag') + '">'
+            + 'Inspect photo: ' + esc(shortPhotoName(ev.file))
+            + '</button>';
+        }
+        if (ev.type === 'transcript' && ev.quote) {
+          const ts = ev.timeSeconds != null ? (ev.timeSeconds + 's') : 'untimed';
+          const spk = ev.speaker ? (ev.speaker + ', ') : '';
+          const fullQ = String(ev.quote || '');
+          const shortQ = fullQ.length > 84 ? (fullQ.slice(0, 84) + '...') : fullQ;
+          return '<button type="button" class="ev-chip clickable" data-action="inspect-quote" '
+            + 'data-quote="' + esc(fullQ) + '" data-meta="' + esc(spk + ts) + '" title="' + esc(fullQ) + '">'
+            + 'Quote (' + esc(ts) + '): "' + esc(shortQ) + '"</button>';
+        }
+        return '';
+      }).join('');
+
+      const citeId = 'cite_' + idx;
+      return '<div class="hint-item ' + (f.severity === 'high' ? 'high ' : '') + (f.type === 'conflict' ? 'conflict' : '') + '">'
+        + '<div class="row-between">'
+        + '<div class="row"><span class="pill ' + sevCls + '">' + esc(String(f.type || 'flag').toUpperCase()) + '</span>'
+        + '<span class="pill pill-blue">' + esc(disp) + '</span></div>'
+        + '<span class="small">' + esc(f.code || '') + '</span>'
+        + '</div>'
+        + '<div class="hint-body">' + esc(f.text || '') + '</div>'
+        + (f.retake_action ? '<div class="hint-why" style="color:var(--blue-hover); font-weight:600;">Action: ' + esc(f.retake_action) + '</div>' : '')
+        + (evHtml ? '<div>' + evHtml + '</div>' : '')
+        + (f.rule_citation
+          ? '<div class="mt-8"><button class="btn btn-xs btn-secondary" data-action="cite-rule" data-code="' + esc(f.code || '') + '" data-query="' + esc(f.rule_citation) + '" data-target="' + citeId + '">View Dated Rule</button>'
+            + '<div id="' + citeId + '" class="small mt-8"></div></div>'
+          : '')
+        + '</div>';
+    }).join('');
+  }
+
+  async function loadDatedRuleCitation(code, query, targetId, btnEl) {
+    const out = document.getElementById(targetId);
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Loading rule...'; }
+    try {
+      const data = await apiFetchJson('/api/rule-citation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, query }),
+      });
+      const c = data.citation || {};
+      const href = safeHttpUrl(c.source);
+      if (out) {
+        out.innerHTML = '<span class="pill pill-blue">' + esc(c.version_date || c.mode || 'checked_static_rule_table') + '</span> '
+          + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600;">' + esc(c.title || href) + '</a>' : '<strong>' + esc(c.title || '') + '</strong>')
+          + '<div class="mt-8">' + esc(String(c.summary || '').slice(0, 260)) + '</div>';
+      }
+      if (btnEl) btnEl.textContent = 'Rule Loaded';
+    } catch (err) {
+      if (out) out.textContent = 'Rule lookup failed: ' + err.message;
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'View Dated Rule'; }
+    }
+  }
+
+  function renderPlannerPhotos(r) {
+    const grid = document.getElementById('plannerPhotosGrid');
+    const pill = document.getElementById('plannerPhotoCountPill');
+    if (!grid) return;
+
+    const zones = r.spatial_zones || {};
+    const allowedFiles = activeZoneFilter && zones[activeZoneFilter]
+      ? new Set(zones[activeZoneFilter].photos || [])
+      : null;
+    const shown = allowedFiles
+      ? (r.photo_triage || []).filter(pt => allowedFiles.has(pt.file))
+      : (r.photo_triage || []);
+
+    if (pill) pill.textContent = shown.length + ' photo' + (shown.length === 1 ? '' : 's');
+    if (!shown.length) {
+      grid.innerHTML = '<div class="small">No photos in this zone yet.</div>';
+      return;
+    }
+
+    grid.innerHTML = shown.map(pt => {
+      const boxes = validateBoundingBoxes(pt.bounding_boxes);
+      const qBadge = pt.category === 'other' || pt.quality === 'not_checked'
+        ? '<span class="pill pill-slate">Not checked / Can\'t tell</span>'
+        : pt.quality === 'retake_required'
+        ? '<span class="pill pill-red">Retake</span>'
+        : pt.quality === 'minor_issue'
+        ? '<span class="pill pill-amber">Review</span>'
+        : '<span class="pill pill-green">Checked</span>';
+      return '<div class="photo-card" data-action="open-lightbox" data-file="' + esc(pt.file) + '">'
+        + '<div class="photo-card-img-wrap">'
+        + '<img src="/photos/' + encodeURIComponent(pt.file) + '" alt="' + esc(pt.category || pt.file) + '" loading="lazy" />'
+        + (boxes.length ? '<span class="photo-box-badge">Zu bestätigen · ' + boxes.length + '</span>' : '')
+        + '</div>'
+        + '<div class="photo-card-cap">'
+        + '<div class="row-between"><span class="photo-card-cat">' + esc(formatCategory(pt.category)) + '</span>' + qBadge + '</div>'
+        + '<div class="photo-card-slot">' + esc(slotLabelFor(pt.primary_slot_part_id)) + '</div>'
+        + '</div></div>';
+    }).join('');
+  }
+
+  // =========================================================================
+  // CLICKABLE PHOTO EVIDENCE LIGHTBOX (DRAWS box_2d REGION ON CANVAS)
+  // =========================================================================
+  function openEvidenceLightbox(fileName, specificBox = null, specificLabel = '') {
+    if (!fileName) return;
+    const lb = document.getElementById('photoLightbox');
+    const title = document.getElementById('lightboxTitle');
+    const meta = document.getElementById('lightboxMeta');
+    const img = document.getElementById('lightboxImg');
+    const cvs = document.getElementById('lightboxCanvas');
+    const details = document.getElementById('lightboxDetails');
+    const toggleBtn = document.getElementById('toggleLightboxBoxesBtn');
+    if (!lb || !img || !cvs) return;
+
+    const allTriages = [
+      ...(currentPlannerData?.result?.photo_triage || []),
+      ...(latestPhonePayload?.result?.photo_triage || []),
+    ];
+    const pt = allTriages.find(t => t && t.file === fileName) || null;
+    const boxes = validateBoundingBoxes(pt?.bounding_boxes);
+
+    if (Array.isArray(specificBox) && specificBox.length === 4) {
+      const extra = validateBoundingBoxes([{ label: specificLabel || 'Evidence region', box_2d: specificBox, severity: 'high' }]);
+      for (const ex of extra) {
+        const dup = boxes.some(b => b.box_2d.join(',') === ex.box_2d.join(','));
+        if (!dup) boxes.unshift(ex);
+      }
+    }
+
+    lightboxBoxes = boxes;
+    showLightboxBoxes = true;
+    if (toggleBtn) {
+      toggleBtn.style.display = boxes.length ? 'inline-flex' : 'none';
+      toggleBtn.textContent = 'Hide markings';
+    }
+
+    if (title) {
+      title.textContent = pt ? (formatCategory(pt.category) + ' · ' + slotLabelFor(pt.primary_slot_part_id)) : ('Evidence Photo · ' + shortPhotoName(fileName));
+    }
+    if (meta) {
+      meta.textContent = fileName + (pt ? (' · Quality: ' + String(pt.quality || 'unknown').replace(/_/g, ' ')) : '');
+    }
+
+    if (details) {
+      let dHtml = '';
+      if (pt?.one_line_reason || pt?.retake_instruction) {
+        dHtml += '<div style="font-size:13.5px; color:var(--ink-2); margin-bottom:8px;">'
+          + esc(pt.retake_instruction || pt.one_line_reason) + '</div>';
+      }
+      if (pt?.hazards && pt.hazards.length) {
+        dHtml += '<div class="row" style="margin-bottom:8px;">'
+          + pt.hazards.map(h => '<span class="pill pill-red">' + esc(String(h).replace(/_/g, ' ')) + '</span>').join('')
+          + '</div>';
+      }
+      if (boxes.length) {
+        dHtml += '<div class="row">'
+          + boxes.map(b => {
+            const cls = b.severity === 'high' ? 'pill-red' : b.severity === 'medium' ? 'pill-amber' : 'pill-blue';
+            return '<span class="pill ' + cls + '">Zu bestätigen: ' + esc(b.label || 'Region') + ' [' + b.box_2d.join(', ') + ']</span>';
+          }).join('')
+          + '</div>';
+      } else {
+        dHtml += '<div class="small">No bounding_boxes reported for this photo.</div>';
+      }
+      details.innerHTML = dHtml;
+    }
+
+    lb.classList.add('open');
+    const targetSrc = '/photos/' + encodeURIComponent(fileName);
+    const paint = () => {
+      requestAnimationFrame(() => {
+        drawBoxesOnCanvas(img, cvs, lightboxBoxes, showLightboxBoxes);
+      });
+    };
+    const prevSrc = img.getAttribute('src') || '';
+    img.onload = paint;
+    if (prevSrc !== targetSrc) {
+      const ctx = cvs.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
+      img.src = targetSrc;
+    } else if (img.complete && img.naturalWidth > 0) {
+      paint();
+    }
+  }
+
+  function closeEvidenceLightbox() {
+    const lb = document.getElementById('photoLightbox');
+    if (lb) lb.classList.remove('open');
+  }
+
+  // =========================================================================
+  // TAVILY EXACT-MODEL EQUIPMENT SPEC LOOKUP
+  // =========================================================================
+  async function runEquipmentLookup() {
+    const mfg = (document.getElementById('equipMfgInput')?.value || '').trim();
+    const mdl = (document.getElementById('equipModelInput')?.value || '').trim();
+    const out = document.getElementById('equipLookupResult');
+    const btn = document.getElementById('equipLookupBtn');
+    if (!mdl) {
+      if (out) out.innerHTML = '<div class="equip-result-box">Enter an exact model string from the nameplate first.</div>';
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Searching...'; }
+    if (out) out.innerHTML = '<div class="equip-result-box">Searching manufacturer domain via Tavily (exact-model check)...</div>';
+
+    try {
+      const res = await apiFetchJson('/api/equipment-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ manufacturer: mfg, exact_model: mdl }),
+      }, 20000);
+      const lk = res.lookup || {};
+      if (!out) return;
+
+      if (lk.status === 'not_verified_for_exact_model') {
+        out.innerHTML = '<div class="equip-result-box">'
+          + '<span class="pill pill-amber">NOT VERIFIED FOR EXACT MODEL</span>'
+          + '<div class="mt-8">' + esc(lk.caveat || 'No fetched source matched this exact model string.') + '</div>'
+          + '</div>';
+      } else {
+        const ps = lk.primary_source || {};
+        const href = safeHttpUrl(ps.url);
+        const hasDis = Array.isArray(lk.disagreements) && lk.disagreements.length > 0;
+        out.innerHTML = '<div class="equip-result-box">'
+          + '<div class="row">'
+          + '<span class="pill ' + (hasDis ? 'pill-red' : 'pill-green') + '">' + esc(lk.mode || 'tavily') + ' · ' + esc(ps.source_tier || 'source') + '</span>'
+          + '<span class="pill pill-amber">Zu bestätigen · Confirm On Site</span>'
+          + '<span class="pill pill-slate">' + esc(ps.published_date || 'undated') + '</span>'
+          + '</div>'
+          + (href ? '<div class="mt-8"><a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(ps.title || href) + '</a></div>' : '')
+          + '<div class="mt-8"><strong>Dimensions:</strong> ' + esc((ps.dimensions || []).join(', ') || 'none listed')
+          + ' · <strong>Production years:</strong> ' + esc((ps.years || []).join(', ') || 'none listed') + '</div>'
+          + (ps.passage ? '<div class="small mt-8">"' + esc(String(ps.passage).slice(0, 220)) + '"</div>' : '')
+          + (hasDis ? '<div class="mt-8" style="color:var(--red-ink); font-weight:650;">Source disagreement detected across datasheets: confirm manually on site.</div>' : '')
+          + '<div class="small mt-8">' + esc(lk.caveat || '') + '</div>'
+          + '</div>';
+      }
+    } catch (err) {
+      if (out) out.innerHTML = '<div class="equip-result-box" style="color:var(--red-ink);">Lookup failed: ' + esc(err.message) + '</div>';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Lookup Spec'; }
+    }
+  }
+
+  async function refreshCorrectionsAndAnalytics() {
+    const box = document.getElementById('plannerCorrectionsBox');
+    const pill = document.getElementById('analyticsModePill');
+    if (!box) return;
+    try {
+      const [anData, corrData] = await Promise.all([
+        apiFetchJson('/api/analytics', {}, 8000),
+        apiFetchJson('/api/corrections', {}, 8000),
+      ]);
+      const an = anData.analytics || {};
+      const corrs = corrData.corrections || [];
+      if (pill) {
+        const modeTxt = an.mode || corrData.mode || 'local';
+        pill.textContent = modeTxt;
+        pill.className = 'pill ' + (String(modeTxt).includes('clickhouse') ? 'pill-green' : 'pill-blue');
+      }
+      const top = an.top_flags || [];
+      let html = '<div><strong>' + corrs.length + '</strong> project-scoped correction(s) logged.</div>';
+      if (top.length) {
+        html += '<div class="row mt-8">'
+          + top.slice(0, 6).map(t => '<span class="pill pill-slate">' + esc(t.code) + ': ' + esc(t.cnt) + 'x</span>').join('')
+          + '</div>';
+      }
+      box.innerHTML = html;
+    } catch {
+      box.textContent = 'Analytics unavailable right now.';
+    }
+  }
+
+  // =========================================================================
+  // VIEW SWITCHING & URL ROUTING
+  // =========================================================================
+  function switchView(targetView, updateUrl = true) {
+    activeView = targetView === 'planner' ? 'planner' : 'phone';
+    const phonePanel = document.getElementById('view-phone');
+    const plannerPanel = document.getElementById('view-planner');
+    const navPhone = document.getElementById('navPhoneBtn');
+    const navPlanner = document.getElementById('navPlannerBtn');
+
+    if (phonePanel) phonePanel.classList.toggle('active', activeView === 'phone');
+    if (plannerPanel) plannerPanel.classList.toggle('active', activeView === 'planner');
+    if (navPhone) {
+      navPhone.classList.toggle('active', activeView === 'phone');
+      navPhone.setAttribute('aria-selected', String(activeView === 'phone'));
+    }
+    if (navPlanner) {
+      navPlanner.classList.toggle('active', activeView === 'planner');
+      navPlanner.setAttribute('aria-selected', String(activeView === 'planner'));
+    }
+
+    if (updateUrl && window.history && window.history.replaceState) {
+      const qs = new URLSearchParams(window.location.search);
+      qs.set('view', activeView);
+      if (activeView === 'planner') {
+        qs.set('session', plannerSessionId || 'live_hud');
+        if (plannerToken) qs.set('token', plannerToken);
+      }
+      window.history.replaceState(null, '', window.location.pathname + '?' + qs.toString());
+    }
+
+    if (activeView === 'planner') {
+      const sel = document.getElementById('plannerVisitSelect');
+      if (sel && sel.value.startsWith('__live__:')) {
+        startPlannerLivePolling(plannerSessionId || 'live_hud');
+      } else if (!currentPlannerData) {
+        startPlannerLivePolling(plannerSessionId || 'live_hud');
+      }
+    } else {
+      stopPlannerPoll();
+    }
+  }
+
+  // =========================================================================
+  // EVENT DELEGATION (CLEAN, ZERO INLINE ONCLICK QUOTE RISKS)
+  // =========================================================================
+  document.addEventListener('click', (ev) => {
+    const lightboxBackdrop = document.getElementById('photoLightbox');
+    if (ev.target === lightboxBackdrop) {
+      closeEvidenceLightbox();
+      return;
+    }
+
+    const trigger = ev.target.closest('[data-action]');
+    if (!trigger) return;
+    const act = trigger.getAttribute('data-action');
+
+    if (act === 'switch-view') {
+      const v = trigger.getAttribute('data-view');
+      if (v === 'planner' && latestPhonePayload?.visit_meta?.access_token && !plannerToken) {
+        plannerToken = latestPhonePayload.visit_meta.access_token;
+      }
+      switchView(v, true);
+    } else if (act === 'dismiss-tryout') {
+      const b = document.getElementById('judgeTryoutBanner');
+      if (b) b.style.display = 'none';
+    } else if (act === 'trigger-camera') {
+      const inp = document.getElementById('uploadPhotoInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    } else if (act === 'cancel-retake') {
+      setRetakeTarget(null, '');
+    } else if (act === 'retake-photo') {
+      const pid = trigger.getAttribute('data-photo-id') || '';
+      const lbl = trigger.getAttribute('data-label') || 'photo';
+      setRetakeTarget(pid, lbl);
+      const inp = document.getElementById('uploadPhotoInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    } else if (act === 'toggle-phone-boxes') {
+      showPhoneBoxes = !showPhoneBoxes;
+      const pImg = document.getElementById('phonePreviewImg');
+      const pCvs = document.getElementById('phoneOverlayCanvas');
+      drawBoxesOnCanvas(pImg, pCvs, currentPreviewBoxes, showPhoneBoxes);
+      renderPhoneBoxesBar();
+    } else if (act === 'check-mid-visit') {
+      runPhoneStageCheck('mid_visit');
+    } else if (act === 'check-departure') {
+      runPhoneStageCheck('departure');
+    } else if (act === 'dismiss-hint') {
+      dismissPhoneHint(trigger.getAttribute('data-hint-key') || '', trigger.getAttribute('data-ev-sig') || '');
+    } else if (act === 'preview-visit-photo') {
+      const fn = trigger.getAttribute('data-file') || '';
+      const pt = (latestPhonePayload?.result?.photo_triage || []).find(t => t.file === fn) || {};
+      const boxes = validateBoundingBoxes(pt.bounding_boxes);
+      showPreviewImage('/photos/' + encodeURIComponent(fn), boxes);
+      renderPhotoOutcomeCard({
+        kind: (pt.category === 'other' || pt.quality === 'not_checked') ? 'offline' : pt.quality === 'retake_required' ? 'retake' : pt.quality === 'minor_issue' ? 'review' : 'good',
+        title: pt.category === 'other' ? "Not checked / can't tell" : formatCategory(pt.category || 'Site photo'),
+        badge: pt.category === 'other' ? "Can't tell" : String(pt.quality || 'checked').replace(/_/g, ' '),
+        text: pt.retake_instruction || pt.one_line_reason || ('Filed under ' + slotLabelFor(pt.primary_slot_part_id) + '.'),
+        hazards: pt.hazards || [],
+        retakePhotoId: findActivePhotoIdByFile(fn),
+        retakeLabel: formatCategory(pt.category || fn),
+      });
+    } else if (act === 'send-voice-note') {
+      sendVoiceNote();
+    } else if (act === 'send-pasted-note') {
+      sendPastedNote();
+    } else if (act === 'trigger-wav') {
+      const inp = document.getElementById('uploadWavInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    } else if (act === 'sync-offline') {
+      flushOfflineQueue();
+    } else if (act === 'copy-planner-link') {
+      copyPlannerLink();
+    } else if (act === 'reset-visit') {
+      resetPhoneVisit();
+    } else if (act === 'pick-sample-photo') {
+      const fn = trigger.getAttribute('data-file') || '';
+      if (fn) runPhoneStageCheck('mid_visit', fn);
+    } else if (act === 'planner-open-visit') {
+      loadSelectedPlannerVisit();
+    } else if (act === 'planner-reanalyze') {
+      reanalyzePlannerVisit();
+    } else if (act === 'planner-export') {
+      exportH360OfferJson();
+    } else if (act === 'filter-zone') {
+      const z = trigger.getAttribute('data-zone') || '';
+      activeZoneFilter = (!z || activeZoneFilter === z) ? null : z;
+      if (currentPlannerData) renderPlanner(currentPlannerData);
+    } else if (act === 'filter-checklist') {
+      checklistFilter = trigger.getAttribute('data-filter') || 'all';
+      document.querySelectorAll('#checklistFilterPills .filter-pill').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-filter') === checklistFilter);
+      });
+      if (currentPlannerData?.result) renderChecklistEditor(currentPlannerData.result);
+    } else if (act === 'save-override') {
+      saveChecklistOverride(
+        trigger.getAttribute('data-item-id') || '',
+        trigger.getAttribute('data-input-id') || '',
+        trigger.getAttribute('data-item-type') || 'Freetext',
+        trigger
+      );
+    } else if (act === 'cite-rule') {
+      loadDatedRuleCitation(
+        trigger.getAttribute('data-code') || '',
+        trigger.getAttribute('data-query') || '',
+        trigger.getAttribute('data-target') || '',
+        trigger
+      );
+    } else if (act === 'open-lightbox') {
+      const fn = trigger.getAttribute('data-file') || '';
+      const rawBox = trigger.getAttribute('data-box') || '';
+      let parsedBox = null;
+      if (rawBox) {
+        try { parsedBox = JSON.parse(rawBox); } catch { parsedBox = null; }
+      }
+      openEvidenceLightbox(fn, parsedBox, trigger.getAttribute('data-box-label') || '');
+    } else if (act === 'close-lightbox') {
+      closeEvidenceLightbox();
+    } else if (act === 'toggle-lightbox-boxes') {
+      showLightboxBoxes = !showLightboxBoxes;
+      trigger.textContent = showLightboxBoxes ? 'Hide markings' : 'Show markings';
+      drawBoxesOnCanvas(
+        document.getElementById('lightboxImg'),
+        document.getElementById('lightboxCanvas'),
+        lightboxBoxes,
+        showLightboxBoxes
+      );
+    } else if (act === 'inspect-quote') {
+      const qTxt = trigger.getAttribute('data-quote') || '';
+      const qMeta = trigger.getAttribute('data-meta') || 'Transcript quote';
+      showToast(qMeta + ': "' + qTxt + '"');
+    } else if (act === 'lookup-equipment') {
+      runEquipmentLookup();
+    }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') closeEvidenceLightbox();
+  });
+
+  document.getElementById('uploadPhotoInput')?.addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (file) handlePhotoSelected(file);
+  });
+
+  document.getElementById('uploadWavInput')?.addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (file) uploadVoiceWav(file);
+  });
+
+  document.getElementById('consentToggle')?.addEventListener('change', () => {
+    syncConsentState();
+  });
+
+  document.getElementById('voiceNoteInput')?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      sendVoiceNote();
+    }
+  });
+
+  document.getElementById('checklistSearchInput')?.addEventListener('input', (ev) => {
+    checklistQuery = ev.target.value || '';
+    if (currentPlannerData?.result) renderChecklistEditor(currentPlannerData.result);
+  });
+
+  document.getElementById('equipModelInput')?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      runEquipmentLookup();
+    }
+  });
+
+  // =========================================================================
+  // BOOTSTRAP & URL ROUTING
+  // =========================================================================
+  async function init() {
+    // Restore honest offline queue banner if items exist locally
+    const existingQueue = getOfflineQueue();
+    if (existingQueue.length) {
+      renderOfflineQueueBanner(existingQueue.length, true);
+    }
+
+    // Parse URL routing params + per-visit unique session_id (M-0267 #2: every phone/judge gets its own isolated visit!):
+    const qs = new URLSearchParams(window.location.search);
+    const urlView = (qs.get('view') || '').toLowerCase();
+    const urlSession = (qs.get('session') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+    const forceNewVisit = qs.get('new') === '1';
+    plannerToken = qs.get('token') || '';
+    const PHONE_SESS_KEY = 'sitegate_phone_session_id_v1';
+    const wantPlanner = (urlView === 'planner') || (Boolean(urlSession) && urlView !== 'phone');
+    if (urlSession) {
+      phoneSessionId = urlSession;
+      plannerSessionId = urlSession;
+      if (!wantPlanner) {
+        try { sessionStorage.setItem(PHONE_SESS_KEY, phoneSessionId); } catch {}
+      }
+    } else if (!wantPlanner) {
+      let storedSid = '';
+      try { storedSid = forceNewVisit ? '' : (sessionStorage.getItem(PHONE_SESS_KEY) || ''); } catch {}
+      phoneSessionId = storedSid || ('visit_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+      plannerSessionId = phoneSessionId;
+      try { sessionStorage.setItem(PHONE_SESS_KEY, phoneSessionId); } catch {}
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('view', 'phone');
+        nextUrl.searchParams.set('session', phoneSessionId);
+        nextUrl.searchParams.delete('new');
+        window.history.replaceState({}, '', nextUrl.toString());
+      } catch {}
+    }
+    const initMetaEl = document.getElementById('phoneCaptureMeta');
+    if (initMetaEl) initMetaEl.textContent = 'Session: ' + phoneSessionId + ' · 0 photos captured';
+
+    try {
+      const [sc, vis, ph, liveSessResp] = await Promise.all([
+        apiFetchJson('/api/schema', {}, 12000),
+        apiFetchJson('/api/visits', {}, 12000),
+        apiFetchJson('/api/photos', {}, 12000).catch(() => ({ photos: [] })),
+        apiFetchJson('/api/sessions', {}, 8000).catch(() => ({ sessions: [] })),
+      ]);
+      const liveSessions = liveSessResp.sessions || [];
+      if (wantPlanner && !urlSession && liveSessions.length) {
+        plannerSessionId = liveSessions[0].session_id;
+      }
+
+      hasLiveGemini = Boolean(sc.has_gemini_key);
+      const pill = document.getElementById('engineStatusPill');
+      if (pill) {
+        pill.textContent = hasLiveGemini ? 'Live Gemini 4' : 'Offline Mode';
+        pill.className = 'pill ' + (hasLiveGemini ? 'pill-green' : 'pill-amber');
+      }
+
+      // Index schema items, option lists, and human-readable image slot names
+      schemaByItemId = {};
+      slotTitleByPartId = {};
+      for (const blk of (sc.blocks || [])) {
+        const blkName = blk.name || blk.title || '';
+        for (const seg of (blk.segments || [])) {
+          const segName = seg.name || seg.title || '';
+          for (const it of (seg.items || [])) {
+            const parts = it.parts || [];
+            schemaByItemId[it.id] = {
+              type: it.type,
+              title: it.title || '',
+              blockName: blkName,
+              segmentName: segName,
+              options: parts.map(p => p.text || p.title).filter(Boolean),
+            };
+            if (it.type === 'Image') {
+              for (const p of parts) {
+                if (p.id) slotTitleByPartId[p.id] = p.title || p.text || it.title || p.id.slice(0, 8);
+              }
+            }
+          }
+        }
+      }
+
+      // Populate Planner Visit selector (includes current visit + any other active phone sessions)
+      const sel = document.getElementById('plannerVisitSelect');
+      if (sel) {
+        sel.innerHTML = '';
+        const seenLive = new Set();
+        const addLiveOpt = (sid, metaTxt) => {
+          if (!sid || seenLive.has(sid)) return;
+          seenLive.add(sid);
+          const opt = document.createElement('option');
+          opt.value = '__live__:' + sid;
+          opt.textContent = '[Live Phone] ' + sid + (metaTxt ? (' · ' + metaTxt) : ' (auto-sync 3s)');
+          sel.appendChild(opt);
+        };
+        addLiveOpt(plannerSessionId, 'active visit, auto-sync 3s');
+        for (const ls of liveSessions) {
+          addLiveOpt(ls.session_id, (ls.photo_count || 0) + ' photos, rev ' + (ls.revision || 0));
+        }
+
+        for (const v of (vis.visits || [])) {
+          const o = document.createElement('option');
+          o.value = v.id;
+          o.textContent = '[' + v.kind + '] ' + v.title + ' (' + v.photo_count + ' photos)';
+          sel.appendChild(o);
+        }
+      }
+
+      // Populate tucked optional demo sample photos if server provides them
+      catalogPhotos = ph.photos || [];
+      if (catalogPhotos.length) {
+        const det = document.getElementById('sampleCatalogDetails');
+        const grid = document.getElementById('samplePhotoGrid');
+        if (det && grid) {
+          det.style.display = 'block';
+          const sorted = [...catalogPhotos].sort((a, b) =>
+            ((b.quality === 'retake_required' ? 2 : 0) + (b.hazards?.length || 0))
+            - ((a.quality === 'retake_required' ? 2 : 0) + (a.hazards?.length || 0))
+          );
+          grid.innerHTML = sorted.slice(0, 18).map((p, idx) =>
+            '<button type="button" class="sample-thumb" data-action="pick-sample-photo" data-file="' + esc(p.file) + '">'
+            + '<img src="/photos/' + encodeURIComponent(p.file) + '" alt="Sample photo ' + (idx + 1) + '" loading="lazy" />'
+            + '<span>Photo #' + (idx + 1) + '</span>'
+            + '</button>'
+          ).join('');
+        }
+      }
+    } catch (err) {
+      const pill = document.getElementById('engineStatusPill');
+      if (pill) {
+        pill.textContent = 'Server unreachable';
+        pill.className = 'pill pill-red';
+      }
+      showToast('Backend init error: ' + err.message);
+    }
+
+    // Apply initial route
+    if (wantPlanner) {
+      switchView('planner', false);
+    } else {
+      switchView('phone', false);
+      // Hydrate active live session silently if already exists on server
+      try {
+        const tokQs = plannerToken ? ('&token=' + encodeURIComponent(plannerToken)) : '';
+        const existing = await apiFetchJson('/api/session?id=' + encodeURIComponent(phoneSessionId) + tokQs, {}, 6000);
+        if (existing && existing.result) {
+          latestPhonePayload = existing;
+          applyPhonePayload(existing);
+          const actList = existing.visit_meta?.active_photos || [];
+          const lastRec = actList[actList.length - 1];
+          if (lastRec && lastRec.file) {
+            const pt = (existing.result.photo_triage || []).find(t => t.file === lastRec.file) || lastRec.triage || {};
+            showPreviewImage('/photos/' + encodeURIComponent(lastRec.file), validateBoundingBoxes(pt.bounding_boxes));
+          }
+        }
+      } catch {
+        // Fresh session (404) is completely normal before first capture
+      }
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "artifact_kind": "STEP2_UNKNOWN4_LIVE_VERTEX_OFFDOMAIN_AND_MODEL_BENCH",
+  "job_id": "J-2cc36759",
+  "branch": "explore/reonic",
+  "commit": "94e165b",
+  "runner": "agy-agent",
+  "vertex_project": "<redacted>",
+  "vertex_location": "global",
+  "recorded_at_utc": "2026-11-28T22:04:58Z",
+  "decision": "Keep gemini-4-hydrogen as default fast photo check model (3.46s median, 4.68s max, 0/3 off-domain false claims, 0 phantom boxes on off-domain images; beats gemini-4-carbon 5.27s median / 30.78s max glare tail spike).",
+  "results": {
+    "gemini-4-hydrogen": {
+      "median_sec": 3.46,
+      "max_sec": 4.68,
+      "off_domain_false_claims": "0/3",
+      "off_domain_phantom_boxes": 0,
+      "in_domain_key_catches": {
+        "reonic_blur_fyapcn": "retake (4.61s)",
+        "reonic_closed_rmd9u5": "specialist_review + closed_nar_cover + cannot_tell + 2 boxes (4.68s)",
+        "reonic_legacy_1l7ird": "ok + replacement_likely=yes + wooden_meter_board + porcelain_screw_fuses + 2 boxes (3.83s)"
+      }
+    },
+    "gemini-4-carbon": {
+      "median_sec": 5.27,
+      "max_sec": 30.78,
+      "off_domain_false_claims": "0/3",
+      "off_domain_phantom_boxes": 1,
+      "tail_spikes": {
+        "off_dark": "10.45s",
+        "off_glare": "30.78s"
+      }
+    }
+  }
+}

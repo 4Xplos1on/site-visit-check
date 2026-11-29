@@ -1,0 +1,59 @@
+{
+  "firm_id": "sample_firm_01",
+  "firm_label": "Sample Installer Firm (Demo Product Sheet)",
+  "is_sample_demo_data": true,
+  "version": "1.0.0",
+  "specs": {
+    "buffer_tank_standard_height_cm": {
+      "label": "Standard buffer tank height (cm)",
+      "value": 210,
+      "unit": "cm",
+      "product": "Sample 300L Heat Pump Buffer Cylinder",
+      "editable_by_firm": true
+    },
+    "buffer_tank_min_ceiling_cm": {
+      "label": "Minimum cellar ceiling height to tilt standard tank upright (cm)",
+      "value": 196,
+      "unit": "cm",
+      "product": "Sample 300L Heat Pump Buffer Cylinder",
+      "editable_by_firm": true
+    },
+    "min_doorway_width_cm": {
+      "label": "Minimum clear doorway width for indoor HP / tank delivery (cm)",
+      "value": 74,
+      "unit": "cm",
+      "product": "Sample Heat Pump Indoor Unit + Tank",
+      "editable_by_firm": true
+    },
+    "battery_min_wall_clearance_cm": {
+      "label": "Minimum clear wall/floor width for home battery storage (cm)",
+      "value": 100,
+      "unit": "cm",
+      "product": "Sample 10 kWh Home Battery Stack",
+      "editable_by_firm": true
+    }
+  },
+  "safety_locked_rules": [
+    "closed_cover_no_open",
+    "cannot_tell_no_guess",
+    "audio_consent_required",
+    "kfw_subsidy_no_on_site_promise",
+    "signature_human_only",
+    "asbestos_always_flag_trgs519"
+  ],
+  "house_fact_keywords": [
+    "cellar_height",
+    "doorway_width",
+    "narrow_passage",
+    "meter_reading",
+    "tile_type",
+    "hot_water",
+    "solar_thermal",
+    "heritage",
+    "scaffolding",
+    "timeline",
+    "homeowner",
+    "neighbor_distance",
+    "roof_pitch"
+  ]
+}

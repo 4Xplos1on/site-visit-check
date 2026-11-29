@@ -1,0 +1,42 @@
+name: SiteVisit
+options:
+  bundleIdPrefix: com.horucemacicky
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Automatic
+targets:
+  SiteVisit:
+    type: application
+    platform: iOS
+    sources:
+      - path: SiteVisit
+    info:
+      path: SiteVisit/Info.plist
+      properties:
+        CFBundleDisplayName: Site Visit
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Light
+        NSCameraUsageDescription: On-site mode uses the camera to photograph the site. Photos are sent to the team's engine to be checked.
+        NSMicrophoneUsageDescription: With the homeowner's agreement, on-site mode listens to the conversation and streams it to be written down.
+        # Listening goes on with the screen locked (the microphone keeps the app running; the camera does not).
+        UIBackgroundModes:
+          - audio
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - Geist-Bold.ttf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.horucemacicky.sitevisit
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

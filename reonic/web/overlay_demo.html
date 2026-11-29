@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Overlay &amp; Photo Resize Check Page</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111a2e;
+    --card2: #17233d;
+    --border: #253456;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #0e1629;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; margin: 0; }
+  .pill {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 10px 0; }
+  .small { font-size: 12px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--accent);
+    color: #051121;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn.secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.danger { background: var(--red); color: #fff; }
+  .stage-wrap {
+    margin: 0 auto;
+  }
+  .stage-wrap.mode-phone { max-width: 380px; }
+  .stage-wrap.mode-wide { max-width: 100%; }
+  /* Matches SiteGate index.html .hud-box geometry */
+  .hud-box {
+    position: relative;
+    background: #050a14;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hud-box img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    display: block;
+  }
+  .hud-box canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  textarea {
+    width: 100%;
+    min-height: 270px;
+    background: #081021;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    background: #081021;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .stats {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .err { color: var(--red); font-weight: 600; margin-top: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Still-Photo Overlay &amp; Resize Check</h1>
+  <span class="pill">Standalone Module Verification</span>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <h2 style="margin:0;">Still Photo Stage (#hudImg + #hudCanvas)</h2>
+      <div class="row">
+        <button class="btn secondary" id="btnPhoneMode" type="button">Phone (380px)</button>
+        <button class="btn secondary" id="btnWideMode" type="button">Wide Stage</button>
+      </div>
+    </div>
+
+    <div id="stageWrap" class="stage-wrap mode-phone">
+      <div class="hud-box" id="hudBox">
+        <img id="hudImg" alt="Selected site photo" style="display:none;" />
+        <canvas id="hudCanvas"></canvas>
+        <div id="hudEmpty" class="small" style="padding:24px; text-align:center;">
+          Pick a local site photo on the right to preview resized image &amp; AR boxes.<br />
+          Boxes align to <code>object-fit: contain</code> and redraw on window resize.
+        </div>
+      </div>
+    </div>
+
+    <div id="statsOut" class="stats">Waiting for a local photo…</div>
+  </section>
+
+  <section class="card">
+    <h2>1. Pick Local Photo (tests the photo resize step)</h2>
+    <input id="photoFile" type="file" accept="image/*" />
+    <div id="resizeStats" class="small" style="margin:6px 0 14px 0;">
+      Resizes to max 1280px JPEG (quality 0.85) respecting EXIF orientation before rendering.
+    </div>
+
+    <h2>2. Paste a Result JSON (or bounding_boxes array)</h2>
+    <textarea id="jsonInput" spellcheck="false"></textarea>
+    <div id="jsonError" class="err"></div>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="btn" id="btnDraw" type="button">Draw Boxes</button>
+      <button class="btn secondary" id="btnClear" type="button">Clear Overlay</button>
+      <button class="btn secondary" id="btnTestInvalid" type="button">Load Edge-Case JSON</button>
+    </div>
+  </section>
+</main>
+
+<script src="./image_resize.js"></script>
+<script src="./overlay.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAMPLE_RESULT = {
+    file: "sample_meter_cabinet.jpg",
+    receipt: "Checked: shows meter cabinet (visible)",
+    result: {
+      photo_triage: [
+        {
+          file: "sample_meter_cabinet.jpg",
+          category: "meter_cabinet",
+          quality: "good",
+          bounding_boxes: [
+            {
+              label: "porcelain_screw_fuses",
+              box_2d: [338, 538, 525, 762],
+              severity: "high",
+            },
+            {
+              label: "legacy_ferraris_meter",
+              box_2d: [325, 305, 555, 555],
+              severity: "medium",
+            },
+            {
+              label: "wooden_meter_board",
+              box_2d: [252, 205, 680, 730],
+              severity: "info",
+            },
+          ],
+        },
+      ],
+    },
+  };
+
+  const EDGE_CASE_SAMPLE = [
+    { label: "porcelain_screw_fuses", box_2d: [338, 538, 525, 762], severity: "high" },
+    { label: "Inverted box (must drop)", box_2d: [600, 200, 300, 500], severity: "high" },
+    { label: "Out of range (must drop)", box_2d: [-10, 100, 400, 1100], severity: "medium" },
+    { label: "Zero area (must drop)", box_2d: [400, 200, 400, 500], severity: "info" },
+    { label: "legacy_ferraris_meter", box_2d: [325, 305, 555, 555], severity: "medium" },
+    { label: "wooden_meter_board", box_2d: [252, 205, 680, 730], severity: "info" },
+  ];
+
+  const hudImg = document.getElementById("hudImg");
+  const hudCanvas = document.getElementById("hudCanvas");
+  const hudEmpty = document.getElementById("hudEmpty");
+  const stageWrap = document.getElementById("stageWrap");
+  const photoFile = document.getElementById("photoFile");
+  const jsonInput = document.getElementById("jsonInput");
+  const jsonError = document.getElementById("jsonError");
+  const statsOut = document.getElementById("statsOut");
+  const resizeStats = document.getElementById("resizeStats");
+
+  jsonInput.value = JSON.stringify(SAMPLE_RESULT, null, 2);
+
+  function extractBoxes(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (!parsed || typeof parsed !== "object") return [];
+    if (Array.isArray(parsed.bounding_boxes)) return parsed.bounding_boxes;
+    const triages =
+      (parsed.result && Array.isArray(parsed.result.photo_triage) && parsed.result.photo_triage) ||
+      (Array.isArray(parsed.photo_triage) && parsed.photo_triage) ||
+      [];
+    if (!triages.length) return [];
+    const targetFile = parsed.file || null;
+    const match = (targetFile && triages.find((t) => t && t.file === targetFile)) || triages[0];
+    return Array.isArray(match && match.bounding_boxes) ? match.bounding_boxes : [];
+  }
+
+  function updateStats(rawCount, validList, drawnCount) {
+    const cRect = hudCanvas.getBoundingClientRect();
+    const iRect = hudImg.getBoundingClientRect();
+    const fit = window.SiteGateOverlay.computeContainRect(
+      iRect.width,
+      iRect.height,
+      hudImg.naturalWidth,
+      hudImg.naturalHeight
+    );
+    const lines = [
+      `Image natural: ${hudImg.naturalWidth || 0} x ${hudImg.naturalHeight || 0} px`,
+      `Canvas stage:  ${Math.round(cRect.width)} x ${Math.round(cRect.height)} px`,
+      `Contain rect:  x=${fit.x.toFixed(1)}, y=${fit.y.toFixed(1)}, w=${fit.w.toFixed(1)}, h=${fit.h.toFixed(1)}`,
+      `Boxes:         ${rawCount} input -> ${validList.length} valid (${rawCount - validList.length} dropped) -> ${drawnCount} drawn`,
+    ];
+    if (validList.length) {
+      lines.push("Labels:        " + validList.map((b) => `[${b.severity}] ${b.label}`).join(" | "));
+    }
+    statsOut.textContent = lines.join("\n");
+  }
+
+  function renderCurrent() {
+    jsonError.textContent = "";
+    let parsed;
+    try {
+      parsed = JSON.parse(jsonInput.value);
+    } catch (err) {
+      jsonError.textContent = "Invalid JSON: " + err.message;
+      window.SiteGateOverlay.clear(hudCanvas);
+      return;
+    }
+    const rawBoxes = extractBoxes(parsed);
+    const cleaned = window.SiteGateOverlay.validBoxes(rawBoxes);
+    const drawn = window.SiteGateOverlay.draw(hudCanvas, hudImg, rawBoxes);
+    updateStats(rawBoxes.length, cleaned, drawn);
+  }
+
+  function setStageImage(srcUrl, captionText) {
+    window.SiteGateOverlay.clear(hudCanvas);
+    hudEmpty.style.display = "none";
+    hudImg.style.display = "block";
+    hudImg.onload = () => renderCurrent();
+    hudImg.src = srcUrl;
+    if (captionText) resizeStats.textContent = captionText;
+    if (hudImg.complete && hudImg.naturalWidth > 0) {
+      renderCurrent();
+    }
+  }
+
+  photoFile.addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    resizeStats.textContent = "Resizing photo (maxDim=1280, quality=0.85)...";
+    const t0 = performance.now();
+    const out = await window.SiteGateResize.resizeFile(file, { maxDim: 1280, quality: 0.85 });
+    const ms = Math.round(performance.now() - t0);
+    const origKb = (file.size / 1024).toFixed(1);
+    const outKb = (out.bytes / 1024).toFixed(1);
+    setStageImage(
+      out.dataUrl,
+      `Resized in ${ms} ms: ${origKb} KB -> ${outKb} KB (${out.width} x ${out.height} px)`
+    );
+  });
+
+  document.getElementById("btnDraw").addEventListener("click", renderCurrent);
+  document.getElementById("btnClear").addEventListener("click", () => {
+    window.SiteGateOverlay.clear(hudCanvas);
+    statsOut.textContent = "Overlay cleared.";
+  });
+  document.getElementById("btnTestInvalid").addEventListener("click", () => {
+    jsonInput.value = JSON.stringify(EDGE_CASE_SAMPLE, null, 2);
+    renderCurrent();
+  });
+
+  function setStageMode(mode) {
+    stageWrap.className = "stage-wrap " + (mode === "wide" ? "mode-wide" : "mode-phone");
+    requestAnimationFrame(() => renderCurrent());
+  }
+  document.getElementById("btnPhoneMode").addEventListener("click", () => setStageMode("phone"));
+  document.getElementById("btnWideMode").addEventListener("click", () => setStageMode("wide"));
+  window.addEventListener("resize", () => {
+    if (hudImg.style.display !== "none" && hudImg.naturalWidth > 0) {
+      renderCurrent();
+    }
+  });
+
+  // Optional same-origin query parameters (?img=/path/to/photo.jpg&stage=wide) for automated verification
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("stage") === "wide") {
+    stageWrap.className = "stage-wrap mode-wide";
+  }
+  const imgParam = qs.get("img");
+  if (imgParam && /^(\/|\.\.?\/)/.test(imgParam) && !imgParam.startsWith("//")) {
+    setStageImage(imgParam, "Loaded image from local path: " + imgParam);
+  }
+})();
+</script>
+</body>
+</html>

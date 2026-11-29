@@ -1,0 +1,461 @@
+{
+  "name": "Conditional PV and Heat Pump Site Survey",
+  "type": "h360Offer",
+  "blocks": [
+    {
+      "name": "Site Scope",
+      "textColor": "#ffffff",
+      "backgroundColor": "#1e40af",
+      "segments": [
+        {
+          "name": "Project Scope and Extras",
+          "textColor": "#ffffff",
+          "backgroundColor": "#1e40af",
+          "items": [
+            {
+              "id": "a1010001-7c2d-4f1a-9b01-100000000001",
+              "type": "Title",
+              "title": "Planned Energy Systems"
+            },
+            {
+              "id": "a1010002-7c2d-4f1a-9b01-100000000002",
+              "type": "Radio",
+              "title": "Which systems are planned?",
+              "description": "Select the primary system scope for this site visit.",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b1010001-7c2d-4f1a-9b01-200000000001",
+                  "text": "PV only"
+                },
+                {
+                  "id": "b1010002-7c2d-4f1a-9b01-200000000002",
+                  "text": "Heat pump only"
+                },
+                {
+                  "id": "b1010003-7c2d-4f1a-9b01-200000000003",
+                  "text": "PV + Heat pump"
+                }
+              ]
+            },
+            {
+              "id": "a1010003-7c2d-4f1a-9b01-100000000003",
+              "type": "Checkbox",
+              "title": "Extras",
+              "description": "Select any additional electrical or storage components in scope.",
+              "parts": [
+                {
+                  "id": "b1010004-7c2d-4f1a-9b01-200000000004",
+                  "text": "EV Wallbox",
+                  "required": false
+                },
+                {
+                  "id": "b1010005-7c2d-4f1a-9b01-200000000005",
+                  "text": "Battery storage",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "a1010004-7c2d-4f1a-9b01-100000000004",
+              "type": "Freetext",
+              "title": "EV Wallbox power rating and grid registration notes",
+              "description": "Record existing or planned wallbox kW rating and paragraph 14a EnWG control details.",
+              "required": true,
+              "rows": 2,
+              "isSingleLine": false,
+              "conditionalAction": {
+                "action": "show",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "a1010003-7c2d-4f1a-9b01-100000000003",
+                  "partId": "b1010004-7c2d-4f1a-9b01-200000000004"
+                }
+              }
+            },
+            {
+              "id": "a1010005-7c2d-4f1a-9b01-100000000005",
+              "type": "Freetext",
+              "title": "Reason battery storage is excluded",
+              "description": "Optional note explaining why battery storage is deferred or excluded.",
+              "required": false,
+              "rows": 1,
+              "isSingleLine": true,
+              "conditionalAction": {
+                "action": "hide",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "a1010003-7c2d-4f1a-9b01-100000000003",
+                  "partId": "b1010005-7c2d-4f1a-9b01-200000000005"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PV Inspection",
+      "textColor": "#ffffff",
+      "backgroundColor": "#92d050",
+      "conditionalAction": {
+        "action": "show",
+        "condition": {
+          "type": "partFilled",
+          "filled": false,
+          "itemId": "a1010002-7c2d-4f1a-9b01-100000000002",
+          "partId": "b1010002-7c2d-4f1a-9b01-200000000002"
+        }
+      },
+      "segments": [
+        {
+          "name": "Roof and Tile Assessment",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "a2010001-7c2d-4f1a-9b02-100000000001",
+              "type": "Title",
+              "title": "Roof Covering and Tiles"
+            },
+            {
+              "id": "a2010002-7c2d-4f1a-9b02-100000000002",
+              "type": "Radio",
+              "title": "Tile type",
+              "description": "Identify the primary roof covering material.",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b2010001-7c2d-4f1a-9b02-200000000001",
+                  "text": "Beaver tail"
+                },
+                {
+                  "id": "b2010002-7c2d-4f1a-9b02-200000000002",
+                  "text": "Flat tile"
+                },
+                {
+                  "id": "b2010003-7c2d-4f1a-9b02-200000000003",
+                  "text": "Pantile"
+                },
+                {
+                  "id": "b2010004-7c2d-4f1a-9b02-200000000004",
+                  "text": "Frankfurt pan tile"
+                },
+                {
+                  "id": "b2010005-7c2d-4f1a-9b02-200000000005",
+                  "text": "Other (corrugated)"
+                }
+              ]
+            },
+            {
+              "id": "a2010003-7c2d-4f1a-9b02-100000000003",
+              "type": "Image",
+              "title": "Roof tile close-up",
+              "description": "Take a close-up photo of a roof tile or corrugated sheet profile.",
+              "parts": [
+                {
+                  "id": "b2010006-7c2d-4f1a-9b02-200000000006",
+                  "title": "Roof tile",
+                  "description": "Close-up photo of roof tile profile",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Asbestos Check",
+          "textColor": "#ffffff",
+          "backgroundColor": "#dc2626",
+          "conditionalAction": {
+            "action": "show",
+            "condition": {
+              "type": "partFilled",
+              "filled": true,
+              "itemId": "a2010002-7c2d-4f1a-9b02-100000000002",
+              "partId": "b2010005-7c2d-4f1a-9b02-200000000005"
+            }
+          },
+          "items": [
+            {
+              "id": "a2020001-7c2d-4f1a-9b02-100000000011",
+              "type": "Description",
+              "title": "TRGS 519 Asbestos Stop-Work Protocol",
+              "description": "Pre-1993 corrugated fibre cement sheets (Wellasbest / Eternit) are prohibited for drilling or PV mounting until lab-tested asbestos-free or remediated under GefStoffV and TRGS 519."
+            },
+            {
+              "id": "a2020002-7c2d-4f1a-9b02-100000000012",
+              "type": "Radio",
+              "title": "Corrugated sheet asbestos clearance status",
+              "description": "Confirm whether asbestos-free documentation or a lab test exists.",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b2020001-7c2d-4f1a-9b02-200000000011",
+                  "text": "Verified asbestos-free (post-1993 or negative lab test)"
+                },
+                {
+                  "id": "b2020002-7c2d-4f1a-9b02-200000000012",
+                  "text": "Suspected / untested (stop work, exclude from PV)"
+                },
+                {
+                  "id": "b2020003-7c2d-4f1a-9b02-200000000013",
+                  "text": "Confirmed asbestos (TRGS 519 remediation required)"
+                }
+              ]
+            },
+            {
+              "id": "a2020003-7c2d-4f1a-9b02-100000000013",
+              "type": "Image",
+              "title": "Corrugated roof close-up and markings",
+              "description": "Photograph corrugated roof sheets and any visible date stamps or weathered edges.",
+              "parts": [
+                {
+                  "id": "b2020004-7c2d-4f1a-9b02-200000000014",
+                  "title": "Roof faces not to cover",
+                  "description": "Corrugated fibre cement roof surface",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Meter Cabinet and PV Sign-off",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "a2030001-7c2d-4f1a-9b02-100000000021",
+              "type": "Image",
+              "title": "Meter cabinet photos",
+              "description": "Take straight-on photos of the open meter cabinet including lower NAR compartment.",
+              "parts": [
+                {
+                  "id": "b2030001-7c2d-4f1a-9b02-200000000021",
+                  "title": "Open meter cabinet",
+                  "description": "Full open meter cabinet showing meters, breakers, SLS, and USS",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "a2030002-7c2d-4f1a-9b02-100000000022",
+              "type": "Radio",
+              "title": "Meter cabinet replacement",
+              "description": "Does the meter cabinet need replacing under VDE-AR-N 4100?",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b2030002-7c2d-4f1a-9b02-200000000022",
+                  "text": "Yes"
+                },
+                {
+                  "id": "b2030003-7c2d-4f1a-9b02-200000000023",
+                  "text": "No"
+                },
+                {
+                  "id": "b2030004-7c2d-4f1a-9b02-200000000024",
+                  "text": "Not sure"
+                }
+              ]
+            },
+            {
+              "id": "a2030003-7c2d-4f1a-9b02-100000000023",
+              "type": "Freetext",
+              "title": "Existing cabinet free DIN-rail slots and SLS rating",
+              "description": "Record spare DIN-rail capacity and SLS amperage when keeping the existing cabinet.",
+              "required": false,
+              "rows": 2,
+              "isSingleLine": false,
+              "conditionalAction": {
+                "action": "hide",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "a2030002-7c2d-4f1a-9b02-100000000022",
+                  "partId": "b2030002-7c2d-4f1a-9b02-200000000022"
+                }
+              }
+            },
+            {
+              "id": "a2030004-7c2d-4f1a-9b02-100000000024",
+              "type": "Signature",
+              "title": "Consultant's PV inspection signature",
+              "description": "I confirm that the PV roof and electrical inspection items documented above are accurate.",
+              "required": true,
+              "locksSegment": true,
+              "signingPersonType": "User"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heat Pump Inspection",
+      "textColor": "#ffffff",
+      "backgroundColor": "#425889",
+      "conditionalAction": {
+        "action": "show",
+        "condition": {
+          "type": "partFilled",
+          "filled": false,
+          "itemId": "a1010002-7c2d-4f1a-9b01-100000000002",
+          "partId": "b1010001-7c2d-4f1a-9b01-200000000001"
+        }
+      },
+      "segments": [
+        {
+          "name": "Hot Water and Wall Penetration",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "a3010001-7c2d-4f1a-9b03-100000000001",
+              "type": "Checkbox",
+              "title": "How is the hot water supplied?",
+              "description": "Select all domestic hot water sources currently installed.",
+              "parts": [
+                {
+                  "id": "b3010001-7c2d-4f1a-9b03-200000000001",
+                  "text": "Storage tank for hot water",
+                  "required": false
+                },
+                {
+                  "id": "b3010002-7c2d-4f1a-9b03-200000000002",
+                  "text": "Instantaneous water heater",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "a3010002-7c2d-4f1a-9b03-100000000002",
+              "type": "Freetext",
+              "title": "Size of the narrowest and lowest passage on the way to the room for the new heat pump's indoor unit?",
+              "description": "Measure clear doorway width and ceiling height in cm for buffer tank delivery.",
+              "required": true,
+              "rows": 2,
+              "isSingleLine": false
+            },
+            {
+              "id": "a3010003-7c2d-4f1a-9b03-100000000003",
+              "type": "Image",
+              "title": "Wall penetration",
+              "description": "Document planned wall core-drill locations inside and outside.",
+              "parts": [
+                {
+                  "id": "b3010003-7c2d-4f1a-9b03-200000000003",
+                  "title": "Wall penetration, inside",
+                  "description": "Interior wall core-drill spot",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                },
+                {
+                  "id": "b3010004-7c2d-4f1a-9b03-200000000004",
+                  "title": "Wall penetration, outside",
+                  "description": "Exterior wall core-drill spot",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Outdoor Heat Pump and Customer Sign-off",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "a3020001-7c2d-4f1a-9b03-100000000011",
+              "type": "Radio",
+              "title": "Distance from the heat pump's location to neighbouring buildings?",
+              "description": "Distance from planned outdoor unit to nearest neighbouring building.",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b3020001-7c2d-4f1a-9b03-200000000011",
+                  "text": "Detached, over 50 m"
+                },
+                {
+                  "id": "b3020002-7c2d-4f1a-9b03-200000000012",
+                  "text": "20-50 m"
+                },
+                {
+                  "id": "b3020003-7c2d-4f1a-9b03-200000000013",
+                  "text": "10-20 m"
+                },
+                {
+                  "id": "b3020004-7c2d-4f1a-9b03-200000000014",
+                  "text": "5-10 m"
+                },
+                {
+                  "id": "b3020005-7c2d-4f1a-9b03-200000000015",
+                  "text": "< 5 m"
+                }
+              ]
+            },
+            {
+              "id": "a3020002-7c2d-4f1a-9b03-100000000012",
+              "type": "Freetext",
+              "title": "TA Larm acoustic mitigation notes",
+              "description": "Document boundary setbacks, opposing neighbor windows, and low-noise placement notes.",
+              "required": false,
+              "rows": 2,
+              "isSingleLine": false,
+              "conditionalAction": {
+                "action": "hide",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "a3020001-7c2d-4f1a-9b03-100000000011",
+                  "partId": "b3020001-7c2d-4f1a-9b03-200000000011"
+                }
+              }
+            },
+            {
+              "id": "a3020003-7c2d-4f1a-9b03-100000000013",
+              "type": "Image",
+              "title": "Outdoor heat pump location",
+              "description": "Document where the outdoor heat pump unit will stand with surrounding context.",
+              "parts": [
+                {
+                  "id": "b3020006-7c2d-4f1a-9b03-200000000016",
+                  "title": "Location with a bit of its surroundings",
+                  "description": "Outdoor heat pump unit footprint and surroundings",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "a3020004-7c2d-4f1a-9b03-100000000014",
+              "type": "Signature",
+              "title": "Customer signature",
+              "description": "I confirm the proposed heat pump indoor and outdoor installation spots documented above.",
+              "required": true,
+              "locksSegment": true,
+              "signingPersonType": "Customer"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

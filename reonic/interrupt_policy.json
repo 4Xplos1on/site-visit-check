@@ -1,0 +1,97 @@
+{
+  "version": "v5-2026-11-28",
+  "owner": "human_installer_policy",
+  "description": "Human-written per-item interrupt table (Step 1 v5 + Truthful Hints Rules 6 & 7). Code enforces this table after the model; the model never decides on its own whether to interrupt the salesperson.",
+  "max_vibrations_per_visit": 2,
+  "lock_screen_preview_template": "{count} item{plural} to check",
+  "policies": {
+    "retake_photo": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": true,
+      "tier": "blocker_vibrate",
+      "mid_visit_allowed": true,
+      "hazard_always_to_planner": false,
+      "reason": "Unusable or cropped photo leaves quote-critical detail unreadable; salesperson can retake safely right now."
+    },
+    "resolve_conflict": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": true,
+      "tier": "blocker_vibrate",
+      "mid_visit_allowed": true,
+      "hazard_always_to_planner": false,
+      "reason": "Active contradiction between homeowner statement and captured evidence changes quote; confirm politely before leaving."
+    },
+    "capture_missing_photo_critical": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": true,
+      "tier": "should_fix",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": false,
+      "reason": "Missing quote-critical photo slot (meter cabinet, roof surface, tile close-up, nameplate); wait until departure check so unvisited rooms do not trigger premature nags."
+    },
+    "capture_missing_photo_secondary": {
+      "changes_quote_before_next_visit": false,
+      "can_settle_safely_on_site": true,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": false,
+      "reason": "Secondary installation detail photo; capture if convenient or leave in planner list."
+    },
+    "asbestos_roof_suspected": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Possible asbestos (TRGS 519): always routed immediately to planner for certified specialist & lab verification."
+    },
+    "asbestos_era_roof_no_photo": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": true,
+      "tier": "blocker_vibrate",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Pre-1993 corrugated annex roof mentioned with no photo: always flagged to planner and requested safely at departure."
+    },
+    "old_meter_cabinet_replacement": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Legacy meter cabinet (VDE-AR-N 4100): always reaches planner for electrical quote scope."
+    },
+    "closed_nar_cover_unverified": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Sealed/closed lower NAR cover: NEVER advise opening; always route to licensed electrician."
+    },
+    "closed_hak_cover": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Closed HAK cover (often utility-sealed / verplombt): NEVER advise opening; route to electrician/VNB."
+    },
+    "exposed_live_hak": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": true,
+      "reason": "Electrical safety hazard: always reaches planner immediately."
+    },
+    "default_unknown": {
+      "changes_quote_before_next_visit": true,
+      "can_settle_safely_on_site": false,
+      "tier": "planner_note",
+      "mid_visit_allowed": false,
+      "hazard_always_to_planner": false,
+      "reason": "Unknown or unmapped item stays unresolved (needs_review); never silently deferred."
+    }
+  }
+}
