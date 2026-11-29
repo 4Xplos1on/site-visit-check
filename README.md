@@ -57,8 +57,8 @@ Reonic's brief names the measures: time saved per visit, fewer second visits, fe
 - **A photo check can time out:** once in the verifier's runs on `b698282` it took 14 s, and the answer read "Photo saved, check unavailable right now".
 - **Photos into the right checklist slot:** 30 of Reonic's 48 sample photos land in the slot our answer key names first, 38 of 48 counting its second choices, and 5 of 5 of our own synthetic photos (one photo per visit, engine `7a88c99`). The answer key was drafted by one of our agents with Gemini and not checked by a person. The misses are mostly roof photos filed as the heat pump's outdoor location and flawed meter cabinet photos left unfiled.
 - **Other checklists:** the engine loads a second checklist built from the same blocks (a 22-item conditional sample) and its office page renders, but no run has filled it yet. Offline, on engine `7a88c99` (before this copy's checklist changes; not rerun), the extractor fills 0 of its 12 fields because it targets the item ids of Reonic's example checklist (neutral ids in this copy), and the server holds one checklist for all visits at a time. Making it work for any checklist is not done.
-- **Importing email and WhatsApp:** the Gmail and WhatsApp connectors have offline tests only, never run against a real account.
-- **Asking the homeowner by text is a dry run** (no Vonage key); nothing is sent.
+- **Importing email and WhatsApp:** the Gmail and WhatsApp connectors in this repository (`reonic/connectors.py`) have offline tests only here; the team's separate WhatsApp work is not part of this repository.
+- **Asking the homeowner by text is a dry run in this engine** (no Vonage key; the live engine's status page reports it as a dry run); nothing is sent.
 - **Nothing is timed on a phone.** Every number above comes from a script making the app's calls, run from a laptop or a cloud machine, or from a local server of the engine; there is no recorded end-to-end run on the iPhone.
 - **Visits survive a restart** only if the host keeps a visit store on disk; it is set on the live host and not tested there.
 
