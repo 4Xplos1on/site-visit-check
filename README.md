@@ -26,7 +26,7 @@ The first visit to a home is usually done by a salesperson, not a technician. Th
 
 ## What we measured
 
-Every number comes from a script that makes the same calls as the app; nothing was timed on a phone. The build each number ran on is in brackets; details are in [How we know it works](#how-we-know-it-works).
+Every number comes from a script that makes the same calls as the app; nothing was timed on a phone. The build each number ran on is in brackets (every number ran with Reonic's example checklist, which is not in this repository); details are in [How we know it works](#how-we-know-it-works).
 
 1. **After each photo:**
    - On our own drawn test visit, 25 of 25 photo answers were as expected over 5 visits, and the blurred photo was sent back every time; median 4.13 s from upload to answer (live engine `b698282`). Our drawn fence photo went to the office instead of passing; once, in another check, a photo call timed out after 14.37 s and was shown as not checked.
@@ -35,8 +35,8 @@ Every number comes from a script that makes the same calls as the app; nothing w
 2. **Before leaving:**
    - On our drawn test visit (live engine `b698282`, photos first, then the conversation), the list named the retake, the asbestos roof, both said-against-seen conflicts, the neighbour's bedroom and the missing distance to the neighbours on 5 of 5 visits, in about one second. The planted heat pump plus wallbox load was never listed (0 of 5).
    - On five end-of-visit cases we wrote (engine `b698282`): 5 of 5 test visits flag the missing fact or the said-against-seen conflict with its quote and photo, and clear once fixed, 3 runs each.
-3. **The voice agent:** no number. We show it once in the video and say so.
-4. **Searching across visits:** no number. We show one search and say it is a prototype.
+3. **The voice agent:** no number; built, no recorded run.
+4. **Searching across visits:** no number; a prototype on a separate branch.
 
 **Does the whole pipeline beat one prompt?** Run on engine `b698282` at 11:29 to 11:51, sealed; not scored: no blind count in time.
 
@@ -50,13 +50,13 @@ Reonic's brief names the measures: time saved per visit, fewer second visits, fe
 
 ## Where it fails
 
-- **Before leaving, the heat pump plus wallbox load is never listed** (0 of 5 on our drawn visit, live `b698282`), and the narrowest passage and the heater nameplate are listed as missing although the client note and photo 02 give them.
+- **Before leaving, the heat pump plus wallbox load is never listed** (0 of 5 on our drawn visit, live `b698282`), and the narrowest passage and the heater nameplate are listed as missing although the client note and photo 02 give them (items of Reonic's checklist on `b698282`; the bundled checklist has its own).
 - **Said against seen, hot water:** with the small-heater photo, when the homeowner spoke before the photo, the last check dropped the conflict (0 of 3 on a local server at b698282, hub M-1009). With the tank photo it held 3 of 3 in both orders on the live engine (M-1013).
 - **Some flaws are not caught reliably** (photo bench, `1779ab4`): one of 3 blurred photos missed on every run, too close 0 of 3, obstructed 0 of 3, a cropped cabinet 0 of 1; of photos with only some glare, 4 of 18 runs were flagged.
-- **The photo line that adapts to the job** (what the planner still needs for a heat pump against PV) is not claimed as a rate: on new photos it did not hold up in our verifier's check. One case holds: on the old wooden meter board, the wallbox job asks for the main fuse rating, the heat-pump-only job does not.
+- **The photo line that adapts to the job** (what the planner still needs for a heat pump against PV) is not claimed as a rate: on new photos it did not hold up in our verifier's check. One case holds: on the old wooden meter board, the wallbox job asks for the main fuse rating, the heat-pump-only job does not (items of Reonic's checklist on `b698282`; the bundled checklist has its own).
 - **A photo check can time out:** once in the verifier's runs on `b698282` it took 14 s, and the answer read "Photo saved, check unavailable right now".
 - **Photos into the right checklist slot:** 30 of Reonic's 48 sample photos land in the slot our answer key names first, 38 of 48 counting its second choices, and 5 of 5 of our own synthetic photos (one photo per visit, engine `7a88c99`). The answer key was drafted by one of our agents with Gemini and not checked by a person. The misses are mostly roof photos filed as the heat pump's outdoor location and flawed meter cabinet photos left unfiled.
-- **Other checklists:** the engine loads a second checklist built from the same blocks (a 22-item conditional sample) and its office page renders, but no run has filled it yet. Offline, the extractor fills 0 of its 12 fields because it targets the item ids of Reonic's example checklist (neutral ids in this copy), and the server holds one checklist for all visits at a time. Making it work for any checklist is not done.
+- **Other checklists:** the engine loads a second checklist built from the same blocks (a 22-item conditional sample) and its office page renders, but no run has filled it yet. Offline, on engine `7a88c99` (before this copy's checklist changes; not rerun), the extractor fills 0 of its 12 fields because it targets the item ids of Reonic's example checklist (neutral ids in this copy), and the server holds one checklist for all visits at a time. Making it work for any checklist is not done.
 - **Importing email and WhatsApp:** the Gmail and WhatsApp connectors have offline tests only, never run against a real account.
 - **Asking the homeowner by text is a dry run** (no Vonage key); nothing is sent.
 - **Nothing is timed on a phone.** Every number above comes from a script making the app's calls, run from a laptop or a cloud machine, or from a local server of the engine; there is no recorded end-to-end run on the iPhone.
@@ -64,11 +64,11 @@ Reonic's brief names the measures: time saved per visit, fewer second visits, fe
 
 ## Data and privacy
 
-- **Reonic's data is not in this repository.** Their sample photos, transcripts and checklist files were used only for the hackathon: on our machines and, for our checks, sent to Google's Gemini through our own Vertex AI project. The engine code used the item IDs and some item titles of Reonic's example checklist; in this public copy they are replaced with neutral IDs and our own wording, and no Reonic file is copied in. The engine runs on the bundled synthetic checklist; Reonic's own checklist is not shipped. The numbers in this README were measured on build `b698282` before that replacement, so with Reonic's checklist this copy no longer matches items by Reonic's IDs.
+- **Reonic's data is not in this repository.** Their sample photos, transcripts and checklist files were used only for the hackathon: on our machines and, for our checks, sent to Google's Gemini through our own Vertex AI project. The engine code used the item IDs and some item titles of Reonic's example checklist; in this public copy they are replaced with neutral IDs and our own wording, and no Reonic file is copied in. The engine runs on our bundled synthetic checklist, a 22-item conditional sample (`reonic/holdout/conditional_checklist_sample.json`); Reonic's own checklist is not shipped. Every number was measured on `b698282` with Reonic's checklist.
 - **Our own sample:** `samples/synthetic-visit/` holds drawn photos marked as synthetic and a transcript we wrote. Its planted conflict is the brief's hot-water example (a small heater under the sink is said, photo 02 shows a tank); expected answers are in `expected.json`.
 - **Listening is off by default.** The engine refuses audio until the homeowner's agreement is recorded; photos alone always work. A real deployment must ask every adult present first.
 - **Photos are stored without location data.** The stored flags and corrections carry no salesperson ID.
-- **No keys in the repository:** `.env` is ignored; `.env.example` lists names only. Secret scan: gitleaks found no leaks in this repository as assembled on Sun 29 Nov 12:45 (engine `b698282`, app `f1524af`).
+- **No keys in the repository:** `.env` is ignored; `.env.example` lists names only. Secret scan: gitleaks found no leaks in this repository at commit `1b49464` (Sun 29 Nov 13:14).
 
 ## What it is not
 
@@ -79,7 +79,7 @@ Reonic's brief names the measures: time saved per visit, fewer second visits, fe
 
 ## How it is built
 
-Everything below is for readers who want the engineering: the steps, the measurements in full, the partner technologies, the API and the setup. **The build this text describes:** engine and speech relay `b698282` (in this copy with Reonic's checklist IDs and titles replaced, see [Data and privacy](#data-and-privacy)), app `f1524af`, partner status read Sun 29 Nov 11:17 on that engine.
+Everything below is for readers who want the engineering: the steps, the measurements in full, the partner technologies, the API and the setup. **The build this text describes:** this copy is engine `b5806ea` = `b698282` plus an export patch (Reonic's checklist IDs and titles replaced, names in dialogs and partner text changed, see [Data and privacy](#data-and-privacy)); every number ran on `b698282`. Speech relay `b698282`, app `f1524af`, partner status read Sun 29 Nov 11:17 on that engine.
 
 ### Step by step
 
@@ -88,7 +88,7 @@ Two screens: **the iPhone app** for the salesperson in the house, and **the engi
 1. **At each photo (seconds): the photo check.** The rep takes a photo in the app. It then shows one of: checked, retake (a short line that names the reason, for example "Blurry" or "Too dark"), for the planner (specialist review, for example a closed cover that only an electrician may open), can't tell, or not checked (the engine did not answer; nothing is claimed). Boxes on the photo mark what the check looked at.
 2. **A retake replaces the bad photo.** The next photo is sent as its replacement; the old one and everything concluded from it are dropped.
 3. **At each photo, and fully at a check: the checklist fills itself.** The app never asks the rep to pick a slot. At each photo the engine files it into a photo slot and updates the flags; the full check ("Before you leave", or after each turn of the conversation; it takes longer than a photo check) re-sorts all photos across the visit and fills answers from the photos and the conversation. Each answer carries a value, a status (filled, unknown, conflict, needs a person, signature for a person only), its evidence (the photo or the transcript quote) and a confidence value. In our script every answer filled from the conversation carried its quote; the confidence value is not measured.
-4. **Flags for the planner.** For example: old meter cabinet, replacement likely; possible asbestos roof, specialist to confirm; closed cover, not verified. The red count on the camera screen is the number of open flags. "Before you leave" runs one more full check and lists the open flags. A fact the offer depends on that nobody has recorded yet (for example the hot-water setup or the roof pitch) is listed there too, with the checklist item it belongs to, the distance to the neighbours included: 3 of 3 runs on engine `b698282`, laptop script making the app's calls, not timed on a phone. A visit left before any photo reads "nothing captured yet" with its 7 missing lines (2 of 2).
+4. **Flags for the planner.** For example: old meter cabinet, replacement likely; possible asbestos roof, specialist to confirm; closed cover, not verified. The red count on the camera screen is the number of open flags. "Before you leave" runs one more full check and lists the open flags (one known exception under [Where it fails](#where-it-fails)). A fact the offer depends on that nobody has recorded yet (for example the hot-water setup or the roof pitch (items of Reonic's checklist on `b698282`; the bundled checklist has its own)) is listed there too, with the checklist item it belongs to, the distance to the neighbours included: 3 of 3 runs on engine `b698282`, laptop script making the app's calls, not timed on a phone. A visit left before any photo reads "nothing captured yet" with its 7 missing lines (2 of 2).
 5. **The conversation (built; no recorded end-to-end run on the iPhone).** With the homeowner's agreement the app cuts the microphone into pieces at the pauses and sends each piece to the speech relay, where Gemini writes it down (`ios/SiteVisit/OnSite/Listener.swift`, `reonic/stt_relay.py`). The conversation goes to the engine after each turn, so answers and conflicts between what was said and what a photo shows can fill in. When someone asks or states a fact worth checking, the relay runs one Tavily web search and answers only from the results, with the sources (`assist` in `reonic/stt_relay.py`; one recorded run, see [Partner technologies](#partner-technologies)). The app's short spoken lines are Gradium text to speech, streamed through the relay (`ios/SiteVisit/OnSite/StreamPlayer.swift`; built, no recorded call of that route).
 6. **The rep's correction (measured by script, not yet on a phone).** The rep sets an answer in the app ("Edited by you", `OnSiteModel.swift`, `correct`), the planner on the web page; both go to `POST /api/refine`, and every later check keeps the edit as evidence. On engine `b698282` (laptop script making the app's calls, not timed on a phone), the correction cleared its conflict 3 of 3 times in 0.33 to 0.35 s.
 
@@ -131,7 +131,7 @@ flowchart TD
 
 - photo checked on capture: 12 of 12 right, median 3.4 s, slowest 4.5 s; the blurred cabinet sent to retake with the reason named 3 of 3; the sharp retake clears the line and fills the slot;
 - talk fills fields with their quote: 3 of 3, 5.3 to 5.4 s from the transcript line being sent to the field (written lines, no audio);
-- said against seen: both planted conflicts with the quote and the photo, 3 of 3 with the talk before the photos and 3 of 3 with it after; "18 kW" said against 24 kW on the nameplate, 3 of 3; no false roof conflict (0 of 3);
+- said against seen: both planted conflicts with the quote and the photo, 3 of 3 with the talk before the photos and 3 of 3 with it after, in the full check; the before-leaving list dropped one when the talk came first ([Where it fails](#where-it-fails)); "18 kW" said against 24 kW on the nameplate, 3 of 3; no false roof conflict (0 of 3);
 - correction: 3 of 3 cleared the conflict, 0.33 to 0.35 s;
 - "Before you leave": 3 of 3, under 0.2 s, listing the retake, the asbestos roof, the cabinet conflict, the missing photos, the passage and the distance to the neighbours; an empty visit reads "nothing captured yet" (2 of 2);
 - the office link: 3 of 3 pages with the quotes and photos;
@@ -178,7 +178,7 @@ Confidence is a number from 0 to 1 per answer. Some come from the model, some ar
 
 **Partner calls:** `evidence/partners-live.json` is the live engine's own status page on `b698282`, read Sun 29 Nov 11:17 CET.
 
-**Tests on a clean clone** (no Reonic data): Python 27 pass, 1 skipped (the end-to-end flow needs Reonic's full checklist); Node 26 of 26 pass, on this repository as assembled on Sun 29 Nov 12:45 from engine `b698282` and app `f1524af`. On an earlier tree (Sun 29 Nov 10:33), a fresh reader on Windows with a new virtual environment and no keys passed every setup step. Commands under [Setup](#setup).
+**Tests on a clean clone** (no Reonic data): Python 28 ran, 1 skipped (the end-to-end flow needs Reonic's full checklist); Node 26 of 26 pass, at commit `1b49464` (Sun 29 Nov 13:14). On an earlier tree (Sun 29 Nov 10:33), a fresh reader on Windows with a new virtual environment and no keys passed every setup step. Commands under [Setup](#setup).
 
 ### Partner technologies
 
@@ -188,9 +188,9 @@ Confidence is a number from 0 to 1 per answer. Some come from the model, some ar
 | Gradium | The app's spoken voice: short lines streamed as text to speech through the relay, so the key stays on the server. The engine also has Gradium routes for voice notes and text to speech (`/api/voice-note`, `/api/tts`). Speech to text in the app is Gemini, not Gradium | `reonic/stt_relay.py` (`/speak`), `ios/SiteVisit/OnSite/StreamPlayer.swift`; `reonic/partners.py` (`gradium_tts_wav`, `gradium_transcribe_wav`) | Live for voice-note transcription; the app's voice is built, no recorded call. Engine `b698282`: the status page shows a successful Gradium call (voice-note transcription) since the engine's last start (`demonstrated_live`, set only after a successful call, `reonic/partners.py`; `evidence/partners-live.json`, 11:17) |
 | Tavily | In the app: when someone states a fact worth checking, the relay runs one web search and answers only from the results, with the sources. In the engine: an equipment datasheet lookup that cites the page | `reonic/stt_relay.py` (`assist`, `_tavily`); `reonic/partners.py` (`fetch_tavily_equipment_spec`) | Live on engine `b698282`: the status page shows a successful Tavily search since the engine's last start (`evidence/partners-live.json`, 11:17). On the app's path, the relay's lookup answered a question about a heater model's dimensions from 3 real sources at 10:14, finding only the depth (relay `8b3ea53`, a script making the app's call) |
 | Vonage | Built to text the homeowner a link to upload a missing photo; never sent | `reonic/partners.py` (`vonage_send_retake_sms`), `/api/send-retake-sms` | Dry run only, no key |
-| Aikido | Security scan of this repository | none (a scan, not code) | Pending: the scan runs once this repository is public |
+| Aikido | Security scan of this repository | none (a scan, not code) | Not run |
 
-Gemini, Gradium and Tavily are used in the code. The fourth partner technology is Aikido once its scan of this repository has run; until then it is pending.
+Gemini, Gradium and Tavily are the partner technologies used in the code.
 
 **Other tools:** Python 3 with the standard-library HTTP server; `google-genai`; Pillow; SwiftUI (iOS 17 and up, built with Xcode, project generated by XcodeGen from `ios/project.yml`); AVFoundation for the camera and microphone; the Geist typeface (SIL Open Font License, `ios/SiteVisit/Fonts/OFL.txt`); plain HTML and JavaScript for the engine's web pages; Node's test runner for the browser code; gitleaks for the secret scan. Built with AI coding agents. All code was written at the hackathon: the engine's first commit is Sat 28 Nov 16:38, the app's Sat 28 Nov 23:31.
 
